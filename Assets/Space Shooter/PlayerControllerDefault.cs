@@ -115,20 +115,7 @@ public class PlayerControllerDefault : MonoBehaviour {
         rb.rotation = Quaternion.Euler(0.0f, 0.0f, rb.velocity.x * -tilt);
        // Debug.Log(Angle2Screen(hyper1.instance.ang1));
     }
-    // IEnumerator RefillBullets()
-    // {
-    //     isRefilling = true;
-    //     float refillRate = maxBullets / refillTimeWhenEmpty; // bullets per second
-
-    //     while (currentBullets < maxBullets)
-    //     {
-    //         currentBullets += Mathf.CeilToInt(refillRate * Time.deltaTime);
-    //         currentBullets = Mathf.Clamp(currentBullets, 0, maxBullets);
-    //         yield return null; // wait 1 frame
-    //     }
-
-    //     isRefilling = false;
-    // }
+   
 
     IEnumerator RefillBullets()
     {
