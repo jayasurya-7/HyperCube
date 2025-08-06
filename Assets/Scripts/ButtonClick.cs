@@ -203,6 +203,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         HandGripCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(AppData.handleAngleMin, AppData.handleAngleMax);
         PlayerPrefs.SetInt("Control Method", 1);
         PlayerPrefs.SetString("Mechanism", "Hand Grip");
     }
@@ -211,6 +213,9 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         HandGripCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(0f, AppData.handleGripForce);
+
         PlayerPrefs.SetInt("Control Method", 1);
         PlayerPrefs.SetString("Mechanism", "Hand Grip");
     }
@@ -219,6 +224,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         PinchGraspCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[6];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(0f, 0f);
 
         PlayerPrefs.SetInt("Control Method", 2);
         PlayerPrefs.SetString("Mechanism", "Pinch Grasp");
@@ -229,6 +236,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         ButtonsCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[7];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(0f, 0f);
 
         PlayerPrefs.SetInt("Control Method", 3);
         PlayerPrefs.SetString("Mechanism", "Buttons");
@@ -239,6 +248,9 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         TripodGraspCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[5];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(AppData.graspMin, AppData.graspMax);
+
         PlayerPrefs.SetInt("Control Method", 4);
         PlayerPrefs.SetString("Mechanism", "Tripod Grasp");
     }
@@ -248,6 +260,9 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         GrossKnobCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[2];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(AppData.grossKnobMin, AppData.grossKnobMax);
+
         PlayerPrefs.SetInt("Control Method", 5);
         PlayerPrefs.SetString("Mechanism", "Gross Knob");
         //PingPongLoad();
@@ -258,6 +273,9 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         FineKnobCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[3];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(AppData.fineKnobMin, AppData.fineKnobMax);
+
         PlayerPrefs.SetInt("Control Method", 6);
         PlayerPrefs.SetString("Mechanism", "Fine Knob");
         //PingPongLoad();
@@ -267,6 +285,9 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         KeyKnobCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[4];
+        AppData.setUsabilityPath(AppData.selectedMechanism);
+        DataManager.setROM(AppData.keyKnobMin, AppData.keyKnobMax);
+
         PlayerPrefs.SetInt("Control Method", 7);
         PlayerPrefs.SetString("Mechanism", "Key Knob");
         //PingPongLoad();

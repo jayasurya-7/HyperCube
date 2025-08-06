@@ -75,13 +75,15 @@ public class UIManagerPP : MonoBehaviour
 
     void EndCurrentGameSession()
     {
+		
+		
         if (currentGameSession != null)
-        {
-            string trialDataFileLocation = AppData.trialDataFileLocationTemp;
-            SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
+		{
+			string trialDataFileLocation = AppData.trialDataFileLocationTemp;
+			SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
 			SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
-            SessionManager.Instance.EndGameSession(currentGameSession);
-        }
+			SessionManager.Instance.EndGameSession(currentGameSession);
+		}
     }
 
 
@@ -148,6 +150,8 @@ public class UIManagerPP : MonoBehaviour
 			//vdc.StopCapture();
 			showFinished();
 			gameData.moveTime = gameMoveTime;
+			DataManager.getSuccessRate(gameData.enemyScore, gameData.playerScore);
+        	DataManager.writeUD();
 			EndCurrentGameSession();
 			gameData.isGameLogging = false;
 

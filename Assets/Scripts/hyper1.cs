@@ -244,7 +244,6 @@ public class hyper1 : MonoBehaviour
     }
 
     public float Average(float[] arr)
-
     {
         float sum = 0;
         float average = 0;
@@ -261,8 +260,6 @@ public class hyper1 : MonoBehaviour
     public float MovingAverage(float values)
     {
         count++;
-
-
         if (count > MovingAverageLength)
         {
             movingAverage = movingAverage + (values - movingAverage) / (MovingAverageLength + 1);

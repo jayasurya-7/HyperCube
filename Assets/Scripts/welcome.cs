@@ -13,6 +13,8 @@ using System.IO.Ports;
 using System.Linq;
 using UnityEditor.Rendering;
 using static UnityEngine.Networking.UnityWebRequest;
+using System.Text;
+
 
 public class welcome : MonoBehaviour
 {
@@ -148,8 +150,36 @@ public class welcome : MonoBehaviour
                 circleclass.circlePath = patientDir;
                 if (Directory.Exists(patientDir))
                 {
-
                     string dateTimeNow = DateTime.Now.ToString("dd-MM-yyyy");
+                    string usabilityData = Path.Combine(patientDir, "usabilityData");
+                AppData.usuablitySDP = usabilityData;
+                    if (!Directory.Exists(usabilityData))
+                {
+                    Directory.CreateDirectory(usabilityData);
+                    string[] header = new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
+
+
+                    for (int i = 1; i < JediSerialPayload.MECHANISMS.Length; i++)
+                    {
+                        string mech = JediSerialPayload.MECHANISMS[i];
+                        string usabilityCSVPath = Path.Combine(usabilityData, $"{mech}-usabilityData.csv");
+
+                        // 🔧 FIXED: Removed File.Create
+                        using (var writer = new StreamWriter(usabilityCSVPath, false, Encoding.UTF8))
+                        {
+                            // string[] header = new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
+                            writer.WriteLine(String.Join(",", header));
+                        }
+                        // File.Create(usabilityCSVPath);
+                        // using (var writer = new StreamWriter(usabilityCSVPath, false, Encoding.UTF8))
+                        // {
+                        //     writer.WriteLine(String.Join(",", header));
+                        // }
+                    }
+
+                    // AppData.usuablitySDP = usabilityCSVPath;    
+
+                }
                     string newDirPath = Path.Combine(patientDir, dateTimeNow);
                     if (Directory.Exists(newDirPath))
                     {

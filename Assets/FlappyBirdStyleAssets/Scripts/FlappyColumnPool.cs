@@ -112,6 +112,7 @@ public class FlappyColumnPool : MonoBehaviour
     }
     public void spawnColumn()
     {
+        gameData.totalTargets++;
         FlappyGameControl.instance.RandomAngle();
         if (!FlappyGameControl.instance.gameOver && prevSpawnTime > 2)
         {

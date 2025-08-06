@@ -157,6 +157,7 @@ public class FlappyGameControl : MonoBehaviour
 
     {
         gameData.moveTime = gameMoveTime;
+       
         //AppData.plutoData.desTorq = 0;
         //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
         gameData.isGameLogging = false;
@@ -223,7 +224,7 @@ public class FlappyGameControl : MonoBehaviour
                     }
                     score += 1;
                     gameData.gameScore++;
-                     
+
 
                 }
                 else
@@ -235,6 +236,7 @@ public class FlappyGameControl : MonoBehaviour
 
                 ScoreText.text = "Score: " + gameData.gameScore.ToString();/* score.ToString();*/
                 FlappyColumnPool.instance.spawnColumn();
+                
             }
         }
         else
@@ -382,6 +384,9 @@ public class FlappyGameControl : MonoBehaviour
 
     void EndCurrentGameSession()
     {
+        DataManager.getSuccessRate(gameData.totalTargets,gameData.gameScore );
+         DataManager.writeUD();
+        
         if (currentGameSession != null)
         {
             string trialDataFileLocation = AppData.trialDataFileLocationTemp;

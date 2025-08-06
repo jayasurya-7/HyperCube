@@ -229,6 +229,7 @@ public static class gameData
     public static bool isGameLogging;
     public static string game;
     public static int gameScore;
+    public static int totalTargets = 0;
     public static int reps;
     public static int playerScore;
     public static int enemyScore;
@@ -502,7 +503,7 @@ static class AppData
     static public string blockFolder = "blockdata";
     static public string calibFolder = "calib_data";
     static public string DetailFolder = "Trial ";
-   
+
     static public string jdfFilename = "Assets\\jeditextformat.txt";
     static public string[] comPorts;
 
@@ -514,35 +515,38 @@ static class AppData
     public static string hospno = null;
     public static int currentSessionNumber;
     public static string rawDataPath = null;
-    public static string rawData = null;   
+    public static string rawData = null;
     public static string gameDataPath = null;
     public static string trialDataFileLocationTemp = null;
+    public static string usuablitySDP = null;
+    public static string usuablityDataCSVPath { get; private set; }
+
 
     public static ROM rom;
 
     //ROM values
 
-        //handle Mech
-        public static float handleAngleMax = 0f;
-        public static float handleAngleMin = 0f;
-        //grip force
-        public static float handleGripForce= 0f;
+    //handle Mech
+    public static float handleAngleMax = 0f;
+    public static float handleAngleMin = 0f;
+    //grip force
+    public static float handleGripForce = 0f;
 
 
-        //gross knob
-        public static float grossKnobMax = 0f;
-        public static float grossKnobMin = 0f;
+    //gross knob
+    public static float grossKnobMax = 0f;
+    public static float grossKnobMin = 0f;
 
-        //fine knob
-        public static float fineKnobMin = 0f;
-        public static float fineKnobMax = 0f;
+    //fine knob
+    public static float fineKnobMin = 0f;
+    public static float fineKnobMax = 0f;
 
-        //key knob
-        public static float keyKnobMin = 0f;
-        public static float keyKnobMax = 0f;
-        //TripodGrasp
-        public static float graspMin = 0f;
-        public static float graspMax = 0f;
+    //key knob
+    public static float keyKnobMin = 0f;
+    public static float keyKnobMax = 0f;
+    //TripodGrasp
+    public static float graspMin = 0f;
+    public static float graspMax = 0f;
 
 
 
@@ -583,6 +587,13 @@ static class AppData
     {
         return stp_watch.ElapsedTicks * nanosecPerTick;
 
+    }
+
+    public static void setUsabilityPath(string mech)
+    {
+        Debug.Log("workinggggggggggggggggggggggg "+ mech);
+        usuablityDataCSVPath = Path.Combine(usuablitySDP, $"{mech}-usabilityData.csv");
+        Debug.Log($"path : {usuablityDataCSVPath}");
     }
 }
 
