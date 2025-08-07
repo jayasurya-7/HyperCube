@@ -38,42 +38,33 @@ public class welcome : MonoBehaviour
 
     void Start()
     {
+        string filePath = @"C:/hypercomport.txt";
+
+        // Optional: Create a default file if it doesn't exist
+        if (File.Exists(filePath))
+        {
+            string com = File.ReadAllText(filePath);
+            ConnectToHypercubex(com);
+            //AppData.Instance.setComport(com);
+        }
         messageText.text = " ";
-        PopulateComPorts();
     }
-    public void ConnectToHypercubex()
+    public void ConnectToHypercubex(string com)
     {
         if (serialPort != null && serialPort.IsOpen)
         {
             serialPort.Close();
         }
 
-        string selectedPort = ComPortDropdown.options[ComPortDropdown.value].text;
+        string selectedPort = com;
 
-        if (selectedPort != "No Ports Found")
+        if (selectedPort != "Null")
         {
             JediDataFormat.ReadSetJediDataFormat(AppData.jdfFilename);
             ConnectToHypercube.Connect(selectedPort);
         }
     }
-    void PopulateComPorts()
-    {
-        string[] ports = SerialPort.GetPortNames();
-        ComPortDropdown.ClearOptions();
-
-        if (ports.Length > 0)
-        {
-            ComPortDropdown.AddOptions(ports.ToList());
-            ComPortDropdown.value = 0;
-            ComPortDropdown.RefreshShownValue();
-        }
-        else
-        {
-            ComPortDropdown.AddOptions(new System.Collections.Generic.List<string> { "No Ports Found" });
-            Debug.Log("No ports found");
-        }
-        Debug.Log("No ports found 2");
-    }
+    
 
     void Update()
     {
@@ -130,6 +121,10 @@ public class welcome : MonoBehaviour
             Debug.LogError("Date is null or empty.");
         }
     }
+    public void loadDiagnostics()
+    {
+        SceneManager.LoadScene("DIAGNOSTICS");
+    }
 
     public void login()
     {
@@ -143,21 +138,31 @@ public class welcome : MonoBehaviour
         }
         else
         {
-            string path_to_data = Path.Combine(Application.dataPath, "Patient_Data",p_hospno);
-         
-                string patientDir = path_to_data;
-                AppData.idPath= patientDir;
-                circleclass.circlePath = patientDir;
-                if (Directory.Exists(patientDir))
+            string path_to_data = Path.Combine(Application.dataPath, "Patient_Data", p_hospno);
+
+            string patientDir = path_to_data;
+            AppData.idPath = patientDir;
+            if (Directory.Exists(patientDir))
+            {
+                string sessionFolder = Path.Combine(patientDir, "Sessions");
+                if (!Directory.Exists(sessionFolder)){
+                    Directory.CreateDirectory(sessionFolder);
+                }
+                string sessionfile = Path.Combine(sessionFolder, "sessions.csv");
+                if (!File.Exists(sessionfile))
                 {
-                    string dateTimeNow = DateTime.Now.ToString("dd-MM-yyyy");
-                    string usabilityData = Path.Combine(patientDir, "usabilityData");
+                    using (var wr = new StreamWriter(sessionfile, false, Encoding.UTF8))
+                    {
+                        wr.WriteLine(String.Join(",", DataManager.SESSIONFILEHEADER));
+                    }
+                    
+                }
+                string dateTimeNow = DateTime.Now.ToString("dd-MM-yyyy");
+                string usabilityData = Path.Combine(patientDir, "usabilityData");
                 AppData.usuablitySDP = usabilityData;
-                    if (!Directory.Exists(usabilityData))
+                if (!Directory.Exists(usabilityData))
                 {
                     Directory.CreateDirectory(usabilityData);
-                    string[] header = new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
-
 
                     for (int i = 1; i < JediSerialPayload.MECHANISMS.Length; i++)
                     {
@@ -168,7 +173,7 @@ public class welcome : MonoBehaviour
                         using (var writer = new StreamWriter(usabilityCSVPath, false, Encoding.UTF8))
                         {
                             // string[] header = new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
-                            writer.WriteLine(String.Join(",", header));
+                            writer.WriteLine(String.Join(",", DataManager.UDFILEHEADER));
                         }
                         // File.Create(usabilityCSVPath);
                         // using (var writer = new StreamWriter(usabilityCSVPath, false, Encoding.UTF8))
@@ -180,42 +185,40 @@ public class welcome : MonoBehaviour
                     // AppData.usuablitySDP = usabilityCSVPath;    
 
                 }
-                    string newDirPath = Path.Combine(patientDir, dateTimeNow);
-                    if (Directory.Exists(newDirPath))
-                    {
-                        staticclass.FolderPath = newDirPath;
-                        AppData.rawDataPath = newDirPath;
-                    }
-                    else
-                    {
-                        Directory.CreateDirectory(newDirPath);
-                        staticclass.FolderPath = newDirPath;
-                        AppData.rawDataPath = newDirPath;
-                        Debug.Log(newDirPath);
-                    }
-                    string baseDirectory = patientDir;
-
-
-                    SessionManager.Initialize(baseDirectory);
-
-                    SessionManager.Instance.Login();
-
-
-                    ROM romValues = new ROM();
-                    Debug.Log($" date : {romValues.datetime}");
-                    AppData.hospno = p_hospno;
-
-                    if (romValues.datetime == null) SceneManager.LoadScene("ROM Assessment");
-                    assessment();
-                    // SceneManager.LoadScene("Home");
-
+                string newDirPath = Path.Combine(patientDir, dateTimeNow);
+                if (Directory.Exists(newDirPath))
+                {
+                    AppData.rawDataPath = newDirPath;
                 }
                 else
                 {
-                    Debug.Log("Hospital Number Does not exist");
-                    messageText.text = " Hosptial Number doesn't exist";
-                    SceneManager.LoadScene("Register");
+                    Directory.CreateDirectory(newDirPath);
+                    AppData.rawDataPath = newDirPath;
+                    Debug.Log(newDirPath);
                 }
+                string baseDirectory = patientDir;
+
+
+                SessionManager.Initialize(baseDirectory);
+
+                SessionManager.Instance.Login();
+
+
+                ROM romValues = new ROM();
+                Debug.Log($" date : {romValues.datetime}");
+                AppData.hospno = p_hospno;
+
+                if (romValues.datetime == null) SceneManager.LoadScene("ROM Assessment");
+                assessment();
+                // SceneManager.LoadScene("Home");
+
+            }
+            else
+            {
+                Debug.Log("Hospital Number Does not exist");
+                messageText.text = " Hosptial Number doesn't exist";
+                SceneManager.LoadScene("Register");
+            }
         }
     }
 }
@@ -226,19 +229,3 @@ public class welcome : MonoBehaviour
 
 
 
-
-
-public static class circleclass
-{
-    public static string circlePath;
-    public static string sessionpath;
-
-    // public static string CrossSceneInformation;
-}
-
-
-public static class staticclass
-{
-    public static string FolderPath;
-
-}

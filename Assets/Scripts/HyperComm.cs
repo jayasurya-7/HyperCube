@@ -21,6 +21,13 @@ public static class JediSerialPayload
     static private int MovingAverageLength = 5;
     static private int counter;
     static private float movingAverage;
+    public delegate void CubeNewDataEvent();
+    public static event CubeNewDataEvent OnNewCubeData;
+
+    public static void RaiseNewCubeData()
+    {
+        OnNewCubeData?.Invoke();
+    }
     static public float force_1
     {
         get

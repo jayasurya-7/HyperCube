@@ -16,7 +16,24 @@ public static class DataManager
     public static float avgSR { get; private set; }
     public static float score = 0;
     public static int result { get; private set; }
+
+    public static string[] SESSIONFILEHEADER = new string[] {
+        "SessionNumber", "DateTime",
+        "TrialNumberDay", "TrialNumberSession", "TrialStartTime", "TrialStopTime", "TrialRawDataFile", 
+        "Mechanism", 
+        "GameName", "GameParameter", "GameSpeed",  
+         "SuccessRate","MoveTime"
+    };
+//usability data file header
+    public static string[] UDFILEHEADER =  new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
     public static DataTable usabilityData;
+
+    public static string GetTrialRawDataFileName(
+    int sessNo, 
+    int trialNo,
+    string game,
+    string mechanism) => FixPath(Path.Combine(AppData.rawData, $"raw-sess{sessNo:D2}-trial{trialNo:D3}-{game}-{mechanism}.csv"));
+    public static string FixPath(string path) => path.Replace("\\", "/");
     public static void setROM(float angMin, float angMax)
     {
         ROM = $"{angMin}/{angMax}";
@@ -121,6 +138,12 @@ public static class DataManager
             string[] values = new string[] { $"{AppData.selectedGame}", $"{ROM}", $"{successRate}", $"{score}", $"{avgSR}", $"{result}" };
             wr.WriteLine(String.Join(",", values));
             Debug.Log("Finished Logging");
-                        }
+        }
+    }
+
+
+    public static void createFileStructure()
+    {
+        
     }
 }

@@ -8,16 +8,6 @@ using UnityEngine.SceneManagement;
 using TMPro;
 using Newtonsoft.Json;
 using System.Linq;
-
-public class Patient
-{
-    public string name { get; set; }
-    public string age { get; set; }
-    public string gender { get; set; }
-    public string hospno { get; set; }
-    public string hand { get; set; }
-}
-
 public class PatientRegister : MonoBehaviour
 {
     public InputField nameInput;
@@ -31,6 +21,7 @@ public class PatientRegister : MonoBehaviour
 
     public void onclick_register()
     {
+        string date = DateTime.Now.ToString("dd-MM-yyyy");
         string p_name = nameInput.text.Trim();
         string p_age = ageInput.text.Trim();
         string p_hospno = hospnoInput.text.Trim();
@@ -39,7 +30,7 @@ public class PatientRegister : MonoBehaviour
         Toggle selectedGenderToggle = genderToggleGroup.ActiveToggles().FirstOrDefault();
         string p_gender = selectedGenderToggle != null ? selectedGenderToggle.name : "";
 
-        // Get selected hand (if needed)
+        // Get selected hand 
         Toggle selectedHandToggle = handToggleGroup.ActiveToggles().FirstOrDefault();
         string p_hand = selectedHandToggle != null ? selectedHandToggle.name : "";
 
@@ -64,10 +55,27 @@ public class PatientRegister : MonoBehaviour
         // Create patient directory
         Directory.CreateDirectory(patientDir);
 
-        // Save patient data
-        var patientDetails = new Patient { name = p_name, age = p_age, gender = p_gender, hospno = p_hospno , hand = p_hand};
-        string patientJson = JsonConvert.SerializeObject(patientDetails);
-        File.WriteAllText(Path.Combine(patientDir, $"{p_hospno}.json"), patientJson);
+        string headers = "Date,Name,HospitalNumber,Gender,Hand ,Age";
+        string data = $"{date},{p_name},{p_hospno},{p_gender},{p_hand},{p_age}";
+        
+        string datapath = Path.Combine(patientDir,$"{p_hospno}.csv");
+        
+        if (File.Exists(datapath))
+        {
+            Debug.Log("Configuration File Already Exists. you can't update Here");
+        }
+        else {
+            if (!File.Exists(datapath))
+            {
+                File.WriteAllText(datapath, headers + Environment.NewLine);
+                Debug.Log("Data saved to CSV: " + datapath);
+            }
+            File.AppendAllText(datapath, data + Environment.NewLine);
+
+
+           // SceneManager.LoadScene("MAIN");
+
+        }
 
         Debug.Log("Patient registered successfully!");
         Debug.Log(patientDir);

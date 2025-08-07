@@ -591,10 +591,241 @@ static class AppData
 
     public static void setUsabilityPath(string mech)
     {
-        Debug.Log("workinggggggggggggggggggggggg "+ mech);
+        Debug.Log("workinggggggggggggggggggggggg " + mech);
         usuablityDataCSVPath = Path.Combine(usuablitySDP, $"{mech}-usabilityData.csv");
         Debug.Log($"path : {usuablityDataCSVPath}");
     }
+    
+
+    // Start a new trial.
+    public void StartNewTrial()
+    {
+         
+        
+        trialStartTime = DateTime.Now;
+        trialStopTime = null;
+        selectedMechanism.NextTrail();
+        
+        // Desired success rate and trial type for the game.
+        var tSrType = HomerTherapy.GetTrailTypeAndSuccessRate(selectedMechanism.trialNumberDay);
+        desiredSuccessRate = tSrType.sRate;
+        trialType = tSrType.tType;
+        
+        // Set current control bound.
+        _currControlBound = trialType  == HomerTherapy.TrialType.SR85PCCATCH ? 0.0f : aanController.currentCtrlBound;
+
+        // Set the trial data files.
+        StartRawAndAanExecDataLogging();
+
+        // Write trial details to the log file.
+        string _tdetails = string.Join(" | ",
+            new string[] {
+                $"Start Time: {trialStartTime:yyyy-MM-ddTHH:mm:ss}",
+                $"Trial#Day: {selectedMechanism.trialNumberDay}",
+                $"Trial#Sess: {selectedMechanism.trialNumberSession}",
+                $"TrialType: ({(int)tSrType.tType}){tSrType.tType}",
+                $"Desired SR: {tSrType.sRate}",
+                $"Current CB: {_currControlBound}",
+                $"TrialRawDataFile: {trialRawDataFile.Split('/').Last()}"
+        });
+        AppLogger.LogInfo($"StartNewTrial | {_tdetails}");
+    }
+
+    public void StopTrial(int nTargets, int nSuccess, int nFailure)
+    {
+        // Dettach the event handler for data logging.
+        // PlutoComm.OnNewPlutoData -= OnNewPlutoDataDataLogging;
+
+        trialStopTime = DateTime.Now;
+        nTargets =(nTargets == 0)? 1 : nTargets;
+        successRate = 100 * nSuccess / nTargets;
+
+        // Update the control bound if needed.
+        if (trialType  != HomerTherapy.TrialType.SR85PCCATCH)
+        {
+            aanController.AdaptControLBound(desiredSuccessRate, successRate);
+        }
+
+        // Write trial information to the session details file.
+        WriteTrialToSessionsFile();
+        // Write trial details to the log file.
+        float? _currcb = trialType == HomerTherapy.TrialType.SR85PCCATCH ? 0.0f : _currControlBound;
+
+        string _tdetails = string.Join(" | ",
+            new string[] {
+                $"Start Time: {trialStartTime:yyyy-MM-ddTHH:mm:ss}",
+                $"Stop Time: {trialStopTime:yyyy-MM-ddTHH:mm:ss}",
+                $"Trial#Day: {selectedMechanism.trialNumberDay}",
+                $"Trial#Sess: {selectedMechanism.trialNumberSession}",
+                $"TrialType: ({(int)trialType}){trialType}",
+                $"NTargets: {nTargets}",
+                $"NSuccess: {nSuccess}",
+                $"NFailure: {nFailure}",
+                $"Desired SR: {desiredSuccessRate}",
+                $"Trial SR: {successRate}", 
+                $"Current CB: {_currcb?.ToString("F3")??"N/A"}",
+                $"Next CB: {aanController.currentCtrlBound:F3}",
+                $"TrialRawDataFile: {trialRawDataFile.Split('/').Last()}"
+        });
+        AppLogger.LogInfo($"StopTrial | {_tdetails}");
+        // Stop Raw and AAN real-time data logging.
+        WriteTrialDataToRawDataFile();
+        PlutoComm.OnNewPlutoData -= OnNewPlutoDataDataLogging;
+        trialRawDataFile = null;
+        //set to upload the data to the AWS
+        awsManager.changeUploadStatus(awsManager.status[0]);
+    }
+
+    private void WriteTrialToSessionsFile()
+    {
+        // Build the trial row.
+        string[] trialRow = new string[] {
+            // "SessionNumber"
+            $"{currentSessionNumber}",
+            // "DateTime"
+            startTime.ToString(DataManager.DATEFORMAT),
+            // "TrialNumberDay"
+            $"{selectedMechanism.trialNumberDay}",
+            // "TrialNumberSession"
+            $"{selectedMechanism.trialNumberSession}",
+            // "TrialType"
+            $"{trialType}",
+            // "TrialStartTime"
+            trialStartTime.ToString(DataManager.DATEFORMAT),
+            // "TrialStopTime"
+            trialStopTime?.ToString(DataManager.DATEFORMAT),
+            // "TrialRawDataFile"
+            trialRawDataFile.Split("/data/")[1],
+            // "Mechanism"
+            selectedMechanism.name, 
+            // "GameName"
+            selectedGame,
+            // "GameParameter"
+            null,
+            // "GameSpeed"
+            speedData.gameSpeed.ToString(),
+            // "AssistMode"
+            trialType == HomerTherapy.TrialType.SR85PCCATCH ? "ACTIVE" : "AAN",
+            // "DesiredSuccessRate"
+            $"{desiredSuccessRate:F3}",
+            // "SuccessRate"
+            $"{successRate:F3}",
+            // "CurrentControlBound"
+            trialType == HomerTherapy.TrialType.SR85PCCATCH ? "0" : $"{_currControlBound:F3}",
+            // "NextControlBound"
+            trialType == HomerTherapy.TrialType.SR85PCCATCH ?  "0": $"{aanController.currentCtrlBound:F3}",
+            //gameTime
+            Others.gameTime.ToString()
+        };
+
+        // Write the trial row to the session file.
+        using (StreamWriter sw = new StreamWriter(DataManager.sessionFile, true, Encoding.UTF8))
+        {
+            // Write the trial row to the session file.
+            sw.WriteLine(string.Join(",", trialRow));
+        }
+    }
+
+    public void StartRawAndAanExecDataLogging()
+    {
+        // Set the file name.
+        trialRawDataFile = DataManager.GetTrialRawDataFileName(
+            currentSessionNumber,
+            selectedMechanism.trialNumberDay,
+            Instance.selectedGame,
+            Instance.selectedMechanism.name);
+
+        // Initialize the string builders.
+        rawDataString = new StringBuilder();
+        // Write pre-header and header information
+        rawDataString.AppendLine($":Device: PLUTO");
+        rawDataString.AppendLine($":Location: {userData.GetDeviceLocation()}");
+        rawDataString.AppendLine($":Mechanism: {selectedMechanism.name}");
+        rawDataString.AppendLine($":Game: {selectedGame}");
+        rawDataString.AppendLine($":TrialType: {trialType}");
+        rawDataString.AppendLine($":TrialStartTime: {trialStartTime:yyyy-MM-ddTHH:mm:ss}");
+        rawDataString.AppendLine($":TrialNumberDay: {selectedMechanism.trialNumberDay}");
+        rawDataString.AppendLine($":AROM: [{selectedMechanism.CurrentArom[0]:F3},{selectedMechanism.CurrentArom[1]:F3}]");        
+        rawDataString.AppendLine($":PROM: [{selectedMechanism.CurrentProm[0]:F3},{selectedMechanism.CurrentProm[1]:F3}]");
+        rawDataString.AppendLine($":APROM: [{selectedMechanism.CurrentAProm[0]:F3},{selectedMechanism.CurrentAProm[1]:F3}]");
+        rawDataString.AppendLine($":DesiredSuccessRate: {desiredSuccessRate:F3}");
+        rawDataString.AppendLine($":ControlBound: {_currControlBound:F3}");
+        rawDataString.AppendLine(string.Join(",", DataManager.RAWFILEHEADER));
+
+        // Attach the event handler for data logging.
+        PlutoComm.OnNewPlutoData += OnNewCubeDataDataLogging;
+    }
+
+    public static void OnNewCubeDataDataLogging()
+    {
+        lock (rawDataLock)
+        {
+            if (rawDataString == null)
+            {
+                UnityEngine.Debug.LogWarning("rawDataString is null, skipping logging.");
+                return;
+            }
+
+            // Device data
+            rawDataString.Append($"{PlutoComm.runTime:F6},");
+            rawDataString.Append($"{PlutoComm.packetNumber},");
+            rawDataString.Append($"{PlutoComm.status},");
+            rawDataString.Append($"{PlutoComm.dataType},");
+            rawDataString.Append($"{PlutoComm.errorStatus},");
+            rawDataString.Append($"{PlutoComm.controlType},");
+            rawDataString.Append($"{PlutoComm.calibration},");
+            rawDataString.Append($"{PlutoComm.MECHANISMS[PlutoComm.mechanism]},");
+            rawDataString.Append($"{PlutoComm.button},");
+            rawDataString.Append($"{PlutoComm.angle},");
+            rawDataString.Append($"{PlutoComm.torque},");
+            rawDataString.Append($"{PlutoComm.desired},");
+            rawDataString.Append($"{PlutoComm.control},");
+            rawDataString.Append($"{PlutoComm.controlBound},");
+            rawDataString.Append($"{PlutoComm.controlDir},");
+            rawDataString.Append($"{PlutoComm.target},");
+            rawDataString.Append($"{PlutoComm.err},");
+            rawDataString.Append($"{PlutoComm.errDiff},");
+            rawDataString.Append($"{PlutoComm.errSum},");
+
+            // Game Data
+            rawDataString.Append($"{GetGamePlayerPosition()},");
+            rawDataString.Append($"{GetGameTargetPosition()},");
+            rawDataString.Append($"{GetGameState()},");
+            rawDataString.Append($"{aanController.targetPosition:F3},");
+            rawDataString.Append($"{aanController.initialPosition:F3},");
+            rawDataString.Append($"{aanController.state}");
+
+            // End of line
+            rawDataString.Append("\n");
+        }
+    }
+
+    private static void WriteTrialDataToRawDataFile()
+    {
+        string _dir = Path.GetDirectoryName(trialRawDataFile);
+        if (!Directory.Exists(_dir)) Directory.CreateDirectory(_dir);
+
+        lock (rawDataLock)  // locking
+        {
+            using (StreamWriter sw = new StreamWriter(trialRawDataFile, false, Encoding.UTF8))
+            {
+                sw.Write(rawDataString.ToString());
+            }
+            rawDataString.Clear();
+            rawDataString = null;
+        }
+
+    }
+
+
+
+    
+
+
+
+
+
+
 }
 
 public static class JediSerialCom
@@ -716,6 +947,7 @@ public static class JediSerialCom
 
                         AppData.dataTime.Add(new float[] { (float)AppData.CurrentTime() });
                         AppData.dataBuffers.Add(JediSerialPayload.data);
+                        JediSerialPayload.RaiseNewCubeData();
                     }
                     // Debug.Log(AppData.dlogger);
                     //// Check if data is to be logged.
@@ -796,35 +1028,6 @@ public static class JediSerialCom
         //    Debug.Log("Wrong Data");
             return false;
         
-    }
-
-    // Write output serial packet
- static   public void WriteSerialPacket(byte[] msgParam)
-    {
-        //SerializeField] Text textbox_values;
-        int chksum;
-        // int j = 0;
-        byte[] packet = new byte[msgParam.Length + 4];
-        packet[0] = 0xFF;
-        //Console.Write("\n{0} ", packet[_j++]);
-        packet[1] = 0xFF;
-        //Console.Write("{0} ", packet[_j++]);
-        packet[2] = (byte)(msgParam.Length + 1);
-        //Console.Write("{0}", packet[_j++]);
-        chksum = 0xFF + 0xFF + packet[2];
-        //Console.Write("({0}) ", chksum);
-        for (int i = 0; i < msgParam.Length; i++)
-        {
-            packet[3 + i] = msgParam[i];
-            //Console.Write("{0}", packet[_j++]);
-            chksum += msgParam[i];
-            //Console.Write("({0}) ", chksum);
-        }
-        packet[packet.Length - 1] = (byte)chksum;
-        //Console.Write("{0}\n", packet[_j++]);
-        serPort.Write(packet, 0, packet.Length);
-
-
     }
 }
 

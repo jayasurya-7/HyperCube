@@ -14,6 +14,17 @@ TagManager:
   - TopCollider
   - BottomCollider
   - Target
+  - Opponent
+  - column
+  - Flag
+  - Bullet
+  - DeathLine
+  - PlayerBound
+  - ShowOnPause
+  - ShowOnFinish
+  - NitroTrigger
+  - eligible
+  - notEligible
   layers:
   - Default
   - TransparentFX
