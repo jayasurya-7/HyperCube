@@ -15,6 +15,7 @@ public class FlappyGameControl : MonoBehaviour
     public Text ScoreText;
     public ProgressBar timerObject;
     public static FlappyGameControl instance;
+    // public FlappyColumnPool flappyColumnPool;
     //public RockVR.Video.VideoCapture vdc;
     public GameObject GameOverText;
     public bool gameOver = false;
@@ -38,6 +39,7 @@ public class FlappyGameControl : MonoBehaviour
     public GameObject Canvas;
 
     public BirdControl bc;
+    private bool runOnce = false;
     // private GameSession currentGameSession;
     void Awake()
     {
@@ -154,17 +156,17 @@ public class FlappyGameControl : MonoBehaviour
         }
     }
     public void BirdDied()
+
     {
-         if (endValSet) return;  // Skip if already processed
-    endValSet = true;
-			DataManager.getSuccessRate(gameData.totalTargets, gameData.playerScore);
-
         gameData.moveTime = gameMoveTime;
-        // AppData.StopTrial();
 
+        if (!runOnce) { AppData.StopTrial();
+            runOnce = true;
+        }
+       
         //AppData.plutoData.desTorq = 0;
-        //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
-        gameData.isGameLogging = false;
+            //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
+            gameData.isGameLogging = false;
         endValSet = true;
        
         if (win == 1)
@@ -315,7 +317,6 @@ public class FlappyGameControl : MonoBehaviour
         // EndCurrentGameSession();
         gameOver = true;
         gameData.isGameLogging = false;
-        
         // AppData.StopTrial();
         gameData.StopLogging();
         SceneManager.LoadScene("Home");
@@ -324,7 +325,8 @@ public class FlappyGameControl : MonoBehaviour
     {
         endValSet = false;
         start.SetActive(false);
-        // AppData.StartNewTrial();
+        AppData.StartNewTrial();
+        runOnce = false;
         Time.timeScale = 1;
     }
 
@@ -333,6 +335,9 @@ public class FlappyGameControl : MonoBehaviour
         {
             Time.timeScale = 1;
             gameData.isGameLogging = true;
+            runOnce = false;
+        AppData.StartNewTrial();
+
             hidePaused();
 
         }
@@ -340,7 +345,6 @@ public class FlappyGameControl : MonoBehaviour
 
     public void ShowGameMenu()
     {
-        AppData.StopTrial();
         gameData.isGameLogging = false;
         menuCanvas.SetActive(true);
         Canvas.SetActive(false);
@@ -353,8 +357,55 @@ public class FlappyGameControl : MonoBehaviour
         menuCanvas.SetActive(false);
         Time.timeScale = 1;
         gameData.isGameLogging = true;
-        AppData.StartNewTrial();
         // StartNewGameSession();
     }
+
+    // void StartNewGameSession()
+    // {
+    //     currentGameSession = new GameSession
+    //     {
+    //         GameName = "tuk-tuk", //sessionlocation.filename,
+    //         Assessment = 0 // Example assessment value, adjust as needed
+    //     };
+
+    //     SessionManager.Instance.StartGameSession(currentGameSession);
+    //    // Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
+
+    //     SetSessionDetails();
+    // }
+
+
+    // private void SetSessionDetails()
+    // {
+
+    //     string device = "HYPERCUBE"; // Set the device name
+    //     string assistMode = "Null"; // Set the assist mode
+    //     string assistModeParameters = "Null"; // Set the assist mode parameters
+    //     string deviceSetupLocation = "Null"; // Set the device setup location
+    //     string gameParameter = "Null";
+    //     string mech = AppData.selectedMechanism;
+    //     SessionManager.Instance.SetDevice(device, currentGameSession);
+    //     SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
+    //     SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
+    //     SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
+    //     SessionManager.Instance.mechanism(mech, currentGameSession);
+
+
+
+    // }
+
+    // void EndCurrentGameSession()
+    // {
+    //     DataManager.getSuccessRate(gameData.totalTargets,gameData.gameScore );
+    //      DataManager.writeUD();
+        
+    //     if (currentGameSession != null)
+    //     {
+    //         string trialDataFileLocation = AppData.trialDataFileLocationTemp;
+    //         SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
+    //         SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
+    //         SessionManager.Instance.EndGameSession(currentGameSession);
+    //     }
+    // }
 
 }
