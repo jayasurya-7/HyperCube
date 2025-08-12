@@ -26,10 +26,19 @@ public static class DataManager
     };
 //usability data file header
     public static string[] UDFILEHEADER =  new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
+    public static string[] RAWFILEHEADER = new string[] { "TIME","F1","F2","ang1","ang2","ang3","ang4","dist1","dist2","B1","B2","B3","B4","B5","B6","B7" };
+    
     public static DataTable usabilityData;
+    public static DataTable dTableSession;
+    public static string DATEFORMAT = "yyyy-MM-dd HH:mm:ss";
+    public static string sessionFile;
+
+    public static string romPath = null;
+    public static float fifthEntrySR = 0f;
+    public static string GetRomFileName(string mechanism) => FixPath(Path.Combine(romPath, $"{mechanism}-rom.csv"));
 
     public static string GetTrialRawDataFileName(
-    int sessNo, 
+    int sessNo,
     int trialNo,
     string game,
     string mechanism) => FixPath(Path.Combine(AppData.rawData, $"raw-sess{sessNo:D2}-trial{trialNo:D3}-{game}-{mechanism}.csv"));
@@ -40,7 +49,12 @@ public static class DataManager
         Debug.Log($" ROM is {ROM}");
 
     }
+     public static void setROM(float angMin, float angMax,float gripForce)
+    {
+        ROM = $"{angMin} : {angMax} : {gripForce}";
+        Debug.Log($" ROM is {ROM}");
 
+    }
     public static void getSuccessRate(int totalTargets, int score)
     {
         successRate = (float)score / totalTargets;
@@ -85,8 +99,19 @@ public static class DataManager
         {
             avgSR = 0f;
         }
+        
+        // Get 5th entry (index 4 because zero-based)
+        if (successRates.Count >= 5)
+        {
+            fifthEntrySR = successRates[4];
+        }
+        else
+        {
+            fifthEntrySR = 0f; // or some default value
+        }
 
-        Debug.Log($"[DataManager] Average Success Rate: {avgSR}");
+    Debug.Log($"[DataManager] Average Success Rate: {avgSR}");
+    Debug.Log($"[DataManager] 5th Entry Success Rate: {fifthEntrySR}");
     }
 
 
@@ -144,6 +169,7 @@ public static class DataManager
 
     public static void createFileStructure()
     {
+        dTableSession = loadCSV(sessionFile);
         
     }
 }

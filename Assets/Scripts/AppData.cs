@@ -9,13 +9,16 @@ using System.Threading;
 using System.Runtime;
 using System.IO;
 using System;
+// using System.String;
 using System.Diagnostics;
 using Debug = UnityEngine.Debug;
 using System.Text.RegularExpressions;
 using System.ComponentModel;
 using System.Data;
+
 using System.Drawing;
 using Random = UnityEngine.Random;
+using System.Globalization;
 
 
 static class JediDataFormat
@@ -91,7 +94,8 @@ public class ROM
     // Class attributes to store data read from the file
     public string datetime;
     public string side;
-
+    
+    public string mechanism{ get; private set; }
     //handle
     public float handleMin;
     public float handleMax;
@@ -112,17 +116,41 @@ public class ROM
     //Tripod Grasp
     public float tripodMin;
     public float tripodMax;
-
-
+    public bool isAromSet { get => aromMin != 0 || aromMax != 0; }
+    public bool isSet { get => isAromSet;}
+    // public string mechanism;
+    public float aromMin, aromMax;
+     public static string[] FILEHEADER = new string[] {
+        "DateTime", "AromMin", "AromMax"
+    };
+     public static string[] HFILEHEADER = new string[] {
+        "DateTime", "AromMin", "AromMax","GripForce"
+    };
 
     public string filePath = AppData.idPath;
+     public void SetMechanism(string mech) => mechanism = (mechanism == null) ? mech : mechanism;
+
 
     // Constructor that reads the file and initializes values based on the mechanism
-    public ROM()
+    public ROM(string mech)
     {
         string lastLine = "";
+        mechanism = mech;
         string[] values;
-        string fileName = $"{filePath}/rom.csv";
+        string fileName = $"{DataManager.romPath}/{mechanism}-rom.csv";
+        // Create the file if it doesn't exist
+        if (!File.Exists(fileName))
+        {
+            using (var writer = new StreamWriter(fileName, false, Encoding.UTF8))
+            {
+                if (AppData.selectedMechanism == JediSerialPayload.MECHANISMS[1])
+                {
+                    writer.WriteLine(string.Join(",", HFILEHEADER));
+                }
+                else writer.WriteLine(string.Join(",", FILEHEADER));
+            }
+        }
+
 
         try
         {
@@ -134,41 +162,45 @@ public class ROM
                 }
             }
             values = lastLine.Split(',');
-            if (values[0].Trim() != null)
+            if (mech != "HGF")
             {
-                // Assign values if mechanism matches
-                datetime = values[0].Trim();
-                handleMin = float.Parse(values[1].Trim());
-                handleMax = float.Parse(values[2].Trim());
-                gripForce = float.Parse(values[3].Trim());
-                grossKnobMin = float.Parse(values[4].Trim());
-                grossKnobMax = float.Parse(values[5].Trim());
-                fineKnobMin = float.Parse(values[6].Trim());
-                fineKnobMax = float.Parse(values[7].Trim());
-                keyKnobMin = float.Parse(values[8].Trim());
-                keyKnobMax = float.Parse(values[9].Trim());
-                tripodMin = float.Parse(values[10].Trim());
-                tripodMax = float.Parse(values[11].Trim());
-
-
+                if (values[0].Trim() != null)
+                {
+                    // Assign values if mechanism matches
+                    datetime = values[0].Trim();
+                    aromMin = float.Parse(values[1].Trim());
+                    aromMax = float.Parse(values[2].Trim());
+                    Debug.Log($"while reading :{aromMin}, {aromMax}");
+                }
+                else
+                {
+                    // Handle case when no matching mechanism is found
+                    datetime = null;
+                    aromMin = 0;
+                    aromMax = 0;
+                }
             }
             else
             {
-                // Handle case when no matching mechanism is found
-                datetime = null;
-                handleMin = 0;
-                handleMax = 0;
-                gripForce = 0;
-                grossKnobMin = 0;
-                grossKnobMax = 0;
-                fineKnobMin = 0;
-                fineKnobMax = 0;
-                keyKnobMin = 0;
-                keyKnobMax = 0;
-                tripodMin = 0;
-                tripodMax = 0;
+                if (values[0].Trim() != null)
+                {
+                    // Assign values if mechanism matches
+                    datetime = values[0].Trim();
+                    aromMin = float.Parse(values[1].Trim());
+                    aromMax = float.Parse(values[2].Trim());
+                    gripForce = float.Parse(values[2].Trim());
 
+                }
+                else
+                {
+                    // Handle case when no matching mechanism is found
+                    datetime = null;
+                    aromMin = 0;
+                    aromMax = 0;
+                    gripForce = 0;
+                }
             }
+
         }
         catch (Exception ex)
         {
@@ -176,41 +208,114 @@ public class ROM
         }
     }
 
+    public ROM()
+    {
+        aromMin = 0;
+        aromMax = 0;
+        gripForce = 0;
+        mechanism = null;
+        datetime = null;
+    }
 
     public ROM(float hMin, float hMax, float gForce, float gMin, float gMax, float fMin, float fMax, float kMin, float kMax, float tMin, float tMax, bool tofile)
     {
-        handleMin = hMin;
-        handleMax = hMax;
-        gripForce = gForce;
-        grossKnobMin = gMin;
-        grossKnobMax = gMax;
-        fineKnobMin = fMin;
-        fineKnobMax = fMax;
-        keyKnobMin = kMin;
-        keyKnobMax = kMax;
-        tripodMin = tMin;
-        tripodMax = tMax;
-        datetime = DateTime.Now.ToString();
+        // handleMin = hMin;
+        // handleMax = hMax;
+        // gripForce = gForce;
+        // grossKnobMin = gMin;
+        // grossKnobMax = gMax;
+        // fineKnobMin = fMin;
+        // fineKnobMax = fMax;
+        // keyKnobMin = kMin;
+        // keyKnobMax = kMax;
+        // tripodMin = tMin;
+        // tripodMax = tMax;
+        // datetime = DateTime.Now.ToString();
 
-        if (tofile)
-        {
-            // Write data to assessment file.
-            WriteToAssessmentFile();
-        }
+        // if (tofile)
+        // {
+        //     // Write data to assessment file.
+        //     WriteToAssessmentFile();
+        // }
+    }
+    public void SetArom(float min, float max)
+    {
+        aromMin = min;
+        aromMax = max;
+        datetime = DateTime.Now.ToString();
+    }
+    public void SetArom(float min, float max, float force)
+    {
+        aromMin = min;
+        aromMax = max;
+        gripForce = force;
+        datetime = DateTime.Now.ToString();
     }
 
     public void WriteToAssessmentFile()
     {
-        string _fname = Path.Combine(filePath , "rom.csv");
+                string _fname = $"{DataManager.romPath}/{AppData.selectedMechanism}-rom.csv";
+
         UnityEngine.Debug.Log(_fname);
         using (StreamWriter file = new StreamWriter(_fname, true))
         {
-            file.WriteLine(datetime + ", " + handleMin.ToString() + ", " + handleMax.ToString() + ", " + gripForce.ToString() + ", " + grossKnobMin.ToString() + "," 
-                + grossKnobMax.ToString() + ", " + fineKnobMin.ToString() + ", " + fineKnobMax.ToString() +", "+ keyKnobMin.ToString() + ", " + keyKnobMax.ToString() + ", " + tripodMin.ToString() + ", " + tripodMax.ToString()+"");
+            if (AppData.selectedMechanism == JediSerialPayload.MECHANISMS[1])
+            {
+                file.WriteLine(datetime + ", " + aromMin.ToString() + ", " + aromMax.ToString()+", "+ gripForce.ToString());   
+            }
+            else file.WriteLine(datetime + ", " + aromMin.ToString() + ", " + aromMax.ToString());
         }
         Debug.Log("Writing");
 
     }
+
+    // private void ReadFromFile(string mechanismName)
+    // {
+    //     string fileName = DataManager.GetRomFileName(mechanismName);
+    //     // Create the file if it doesn't exist
+    //     if (!File.Exists(fileName))
+    //     {
+    //         using (var writer = new StreamWriter(fileName, false, Encoding.UTF8))
+    //         {
+    //             if (AppData.selectedMechanism == JediSerialPayload.MECHANISMS[1])
+    //             {
+    //                 writer.WriteLine(string.Join(",", HFILEHEADER));
+    //             }
+    //             else writer.WriteLine(string.Join(",", FILEHEADER));
+    //         }
+    //     }
+    //     // Read file.
+    //     DataTable romData = DataManager.loadCSV(fileName);
+    //     // Check the number of rows.
+    //     if (romData.Rows.Count == 0)
+    //     {
+    //         // Set default values for the mechanism.
+    //         datetime = null;
+    //         mechanism = mechanismName;
+    //         aromMin = 0;
+    //         aromMax = 0;
+    //         gripForce = 0;
+    //         return;
+    //     }
+    //     if (AppData.selectedMechanism == JediSerialPayload.MECHANISMS[1])
+    //     {
+    //         // Assign ROM from the last row.
+    //         datetime = romData.Rows[romData.Rows.Count - 1].Field<string>("DateTime");
+    //         mechanism = mechanismName;
+    //         aromMin = float.Parse(romData.Rows[romData.Rows.Count - 1].Field<string>("AromMin"));
+    //         aromMax = float.Parse(romData.Rows[romData.Rows.Count - 1].Field<string>("AromMax"));
+    //         gripForce = float.Parse(romData.Rows[romData.Rows.Count - 1].Field<string>("GripForce"));
+    //     }
+    //     else
+    //     {
+    //                  // Assign ROM from the last row.
+    //         datetime = romData.Rows[romData.Rows.Count - 1].Field<string>("DateTime");
+    //         mechanism = mechanismName;
+    //         aromMin = float.Parse(romData.Rows[romData.Rows.Count - 1].Field<string>("AromMin"));
+    //         aromMax = float.Parse(romData.Rows[romData.Rows.Count - 1].Field<string>("AromMax"));   
+    //     }
+        
+    // }
 
 
 }
@@ -577,11 +682,32 @@ static class AppData
     // Data Logger
     static public DataLogger dlogger;
     static public DataLogger_afterbreak afterLogger;
+    public static DateTime trialStartTime { get; set; }
+    public static DateTime? trialStopTime { get; set; }
+    public static DateTime startTime { get; set; }
+    public static HyperCubeMechanism selectedMech { get; set; }
+    public static screeningData scrData{ get; set; }
+    public static float successRate { get; set; }
+
+    public static string trialRawDataFile;
+    private static StringBuilder rawDataString = null;
+    private static readonly object rawDataLock = new object();
+    // public static int currentSessionNumber;
+
+
 
     // UDP Message Handling Variables.
     //static public List<string> msgQ = new List<string>();
     //static public bool logData = false;
     //static public bool exitApp = false;
+
+
+    public static void loadCurrentSessNo()
+    {
+        DataManager.dTableSession = DataManager.loadCSV(DataManager.sessionFile);
+        currentSessionNumber = DataManager.dTableSession.Rows.Count > 0 ?
+            Convert.ToInt32(DataManager.dTableSession.Rows[DataManager.dTableSession.Rows.Count - 1]["SessionNumber"]) + 1 : 1;
+    }
 
     static public double CurrentTime()
     {
@@ -595,25 +721,16 @@ static class AppData
         usuablityDataCSVPath = Path.Combine(usuablitySDP, $"{mech}-usabilityData.csv");
         Debug.Log($"path : {usuablityDataCSVPath}");
     }
-    
+
 
     // Start a new trial.
-    public void StartNewTrial()
+    public static void StartNewTrial()
     {
-         
-        
+        Debug.Log("new trial started");
+
         trialStartTime = DateTime.Now;
         trialStopTime = null;
-        selectedMechanism.NextTrail();
-        
-        // Desired success rate and trial type for the game.
-        var tSrType = HomerTherapy.GetTrailTypeAndSuccessRate(selectedMechanism.trialNumberDay);
-        desiredSuccessRate = tSrType.sRate;
-        trialType = tSrType.tType;
-        
-        // Set current control bound.
-        _currControlBound = trialType  == HomerTherapy.TrialType.SR85PCCATCH ? 0.0f : aanController.currentCtrlBound;
-
+        selectedMech.NextTrail();
         // Set the trial data files.
         StartRawAndAanExecDataLogging();
 
@@ -621,62 +738,41 @@ static class AppData
         string _tdetails = string.Join(" | ",
             new string[] {
                 $"Start Time: {trialStartTime:yyyy-MM-ddTHH:mm:ss}",
-                $"Trial#Day: {selectedMechanism.trialNumberDay}",
-                $"Trial#Sess: {selectedMechanism.trialNumberSession}",
-                $"TrialType: ({(int)tSrType.tType}){tSrType.tType}",
-                $"Desired SR: {tSrType.sRate}",
-                $"Current CB: {_currControlBound}",
+                $"Trial#Day: {selectedMech.trialNumberDay}",
+                $"Trial#Sess: {selectedMech.trialNumberSession}",
                 $"TrialRawDataFile: {trialRawDataFile.Split('/').Last()}"
         });
-        AppLogger.LogInfo($"StartNewTrial | {_tdetails}");
     }
 
-    public void StopTrial(int nTargets, int nSuccess, int nFailure)
+    public static void StopTrial()
     {
         // Dettach the event handler for data logging.
         // PlutoComm.OnNewPlutoData -= OnNewPlutoDataDataLogging;
 
         trialStopTime = DateTime.Now;
-        nTargets =(nTargets == 0)? 1 : nTargets;
-        successRate = 100 * nSuccess / nTargets;
-
-        // Update the control bound if needed.
-        if (trialType  != HomerTherapy.TrialType.SR85PCCATCH)
-        {
-            aanController.AdaptControLBound(desiredSuccessRate, successRate);
-        }
+        // nTargets = (nTargets == 0) ? 1 : nTargets;
+        // successRate = 100 * nSuccess / nTargets;
+        DataManager.writeUD();
 
         // Write trial information to the session details file.
         WriteTrialToSessionsFile();
         // Write trial details to the log file.
-        float? _currcb = trialType == HomerTherapy.TrialType.SR85PCCATCH ? 0.0f : _currControlBound;
-
         string _tdetails = string.Join(" | ",
             new string[] {
                 $"Start Time: {trialStartTime:yyyy-MM-ddTHH:mm:ss}",
                 $"Stop Time: {trialStopTime:yyyy-MM-ddTHH:mm:ss}",
-                $"Trial#Day: {selectedMechanism.trialNumberDay}",
-                $"Trial#Sess: {selectedMechanism.trialNumberSession}",
-                $"TrialType: ({(int)trialType}){trialType}",
-                $"NTargets: {nTargets}",
-                $"NSuccess: {nSuccess}",
-                $"NFailure: {nFailure}",
-                $"Desired SR: {desiredSuccessRate}",
-                $"Trial SR: {successRate}", 
-                $"Current CB: {_currcb?.ToString("F3")??"N/A"}",
-                $"Next CB: {aanController.currentCtrlBound:F3}",
+                $"Trial#Day: {selectedMech.trialNumberDay}",
+                $"Trial#Sess: {selectedMech.trialNumberSession}",
+                $"Trial SR: {DataManager.successRate}",
                 $"TrialRawDataFile: {trialRawDataFile.Split('/').Last()}"
         });
-        AppLogger.LogInfo($"StopTrial | {_tdetails}");
         // Stop Raw and AAN real-time data logging.
         WriteTrialDataToRawDataFile();
-        PlutoComm.OnNewPlutoData -= OnNewPlutoDataDataLogging;
+        JediSerialPayload.OnNewCubeData -= OnNewCubeDataDataLogging;
         trialRawDataFile = null;
-        //set to upload the data to the AWS
-        awsManager.changeUploadStatus(awsManager.status[0]);
     }
 
-    private void WriteTrialToSessionsFile()
+    private static void WriteTrialToSessionsFile()
     {
         // Build the trial row.
         string[] trialRow = new string[] {
@@ -685,37 +781,28 @@ static class AppData
             // "DateTime"
             startTime.ToString(DataManager.DATEFORMAT),
             // "TrialNumberDay"
-            $"{selectedMechanism.trialNumberDay}",
+            $"{selectedMech.trialNumberDay}",
             // "TrialNumberSession"
-            $"{selectedMechanism.trialNumberSession}",
-            // "TrialType"
-            $"{trialType}",
+            $"{selectedMech.trialNumberSession}",
             // "TrialStartTime"
             trialStartTime.ToString(DataManager.DATEFORMAT),
             // "TrialStopTime"
             trialStopTime?.ToString(DataManager.DATEFORMAT),
             // "TrialRawDataFile"
-            trialRawDataFile.Split("/data/")[1],
+            //trialRawDataFile.Split(new string[] { "/data/" }, StringSplitOptions.None)[1],
+            "test",
             // "Mechanism"
-            selectedMechanism.name, 
+            AppData.selectedMechanism, 
             // "GameName"
             selectedGame,
             // "GameParameter"
             null,
             // "GameSpeed"
-            speedData.gameSpeed.ToString(),
-            // "AssistMode"
-            trialType == HomerTherapy.TrialType.SR85PCCATCH ? "ACTIVE" : "AAN",
-            // "DesiredSuccessRate"
-            $"{desiredSuccessRate:F3}",
+            "10",
             // "SuccessRate"
             $"{successRate:F3}",
-            // "CurrentControlBound"
-            trialType == HomerTherapy.TrialType.SR85PCCATCH ? "0" : $"{_currControlBound:F3}",
-            // "NextControlBound"
-            trialType == HomerTherapy.TrialType.SR85PCCATCH ?  "0": $"{aanController.currentCtrlBound:F3}",
             //gameTime
-            Others.gameTime.ToString()
+            gameData.moveTime.ToString()
         };
 
         // Write the trial row to the session file.
@@ -726,34 +813,28 @@ static class AppData
         }
     }
 
-    public void StartRawAndAanExecDataLogging()
+    public static void StartRawAndAanExecDataLogging()
     {
         // Set the file name.
         trialRawDataFile = DataManager.GetTrialRawDataFileName(
             currentSessionNumber,
-            selectedMechanism.trialNumberDay,
-            Instance.selectedGame,
-            Instance.selectedMechanism.name);
+            selectedMech.trialNumberDay,
+            AppData.selectedGame,
+            AppData.selectedMechanism);
 
         // Initialize the string builders.
         rawDataString = new StringBuilder();
         // Write pre-header and header information
-        rawDataString.AppendLine($":Device: PLUTO");
-        rawDataString.AppendLine($":Location: {userData.GetDeviceLocation()}");
-        rawDataString.AppendLine($":Mechanism: {selectedMechanism.name}");
+        rawDataString.AppendLine($":Device: HyperCube");
+        rawDataString.AppendLine($":Mechanism: {AppData.selectedMechanism}");
         rawDataString.AppendLine($":Game: {selectedGame}");
-        rawDataString.AppendLine($":TrialType: {trialType}");
         rawDataString.AppendLine($":TrialStartTime: {trialStartTime:yyyy-MM-ddTHH:mm:ss}");
-        rawDataString.AppendLine($":TrialNumberDay: {selectedMechanism.trialNumberDay}");
-        rawDataString.AppendLine($":AROM: [{selectedMechanism.CurrentArom[0]:F3},{selectedMechanism.CurrentArom[1]:F3}]");        
-        rawDataString.AppendLine($":PROM: [{selectedMechanism.CurrentProm[0]:F3},{selectedMechanism.CurrentProm[1]:F3}]");
-        rawDataString.AppendLine($":APROM: [{selectedMechanism.CurrentAProm[0]:F3},{selectedMechanism.CurrentAProm[1]:F3}]");
-        rawDataString.AppendLine($":DesiredSuccessRate: {desiredSuccessRate:F3}");
-        rawDataString.AppendLine($":ControlBound: {_currControlBound:F3}");
+        rawDataString.AppendLine($":TrialNumberDay: {selectedMech.trialNumberDay}");
+        rawDataString.AppendLine($":AROM: [{selectedMech.CurrentArom[0]:F3},{selectedMech.CurrentArom[1]:F3}]");
         rawDataString.AppendLine(string.Join(",", DataManager.RAWFILEHEADER));
 
         // Attach the event handler for data logging.
-        PlutoComm.OnNewPlutoData += OnNewCubeDataDataLogging;
+        JediSerialPayload.OnNewCubeData += OnNewCubeDataDataLogging;
     }
 
     public static void OnNewCubeDataDataLogging()
@@ -767,33 +848,24 @@ static class AppData
             }
 
             // Device data
-            rawDataString.Append($"{PlutoComm.runTime:F6},");
-            rawDataString.Append($"{PlutoComm.packetNumber},");
-            rawDataString.Append($"{PlutoComm.status},");
-            rawDataString.Append($"{PlutoComm.dataType},");
-            rawDataString.Append($"{PlutoComm.errorStatus},");
-            rawDataString.Append($"{PlutoComm.controlType},");
-            rawDataString.Append($"{PlutoComm.calibration},");
-            rawDataString.Append($"{PlutoComm.MECHANISMS[PlutoComm.mechanism]},");
-            rawDataString.Append($"{PlutoComm.button},");
-            rawDataString.Append($"{PlutoComm.angle},");
-            rawDataString.Append($"{PlutoComm.torque},");
-            rawDataString.Append($"{PlutoComm.desired},");
-            rawDataString.Append($"{PlutoComm.control},");
-            rawDataString.Append($"{PlutoComm.controlBound},");
-            rawDataString.Append($"{PlutoComm.controlDir},");
-            rawDataString.Append($"{PlutoComm.target},");
-            rawDataString.Append($"{PlutoComm.err},");
-            rawDataString.Append($"{PlutoComm.errDiff},");
-            rawDataString.Append($"{PlutoComm.errSum},");
-
-            // Game Data
-            rawDataString.Append($"{GetGamePlayerPosition()},");
-            rawDataString.Append($"{GetGameTargetPosition()},");
-            rawDataString.Append($"{GetGameState()},");
-            rawDataString.Append($"{aanController.targetPosition:F3},");
-            rawDataString.Append($"{aanController.initialPosition:F3},");
-            rawDataString.Append($"{aanController.state}");
+            rawDataString.Append($"{hyper1.timer_:F3},");
+            rawDataString.Append($"{JediSerialPayload.force_1},");
+            rawDataString.Append($"{JediSerialPayload.force_2},");
+            rawDataString.Append($"{JediSerialPayload.totalForce},");
+            rawDataString.Append($"{JediSerialPayload.angle_1},");
+            rawDataString.Append($"{JediSerialPayload.angle_2},");
+            rawDataString.Append($"{JediSerialPayload.angle_3},");
+            rawDataString.Append($"{JediSerialPayload.angle_4},");
+            rawDataString.Append($"{JediSerialPayload.distance_1},");
+            rawDataString.Append($"{JediSerialPayload.distance_2},");
+            rawDataString.Append($"{JediSerialPayload.avgBtwDistance},");
+            rawDataString.Append($"{JediSerialPayload.button_1},");
+            rawDataString.Append($"{JediSerialPayload.button_2},");
+            rawDataString.Append($"{JediSerialPayload.button_3},");
+            rawDataString.Append($"{JediSerialPayload.button_4},");
+            rawDataString.Append($"{JediSerialPayload.button_5},");
+            rawDataString.Append($"{JediSerialPayload.button_6},");
+            rawDataString.Append($"{JediSerialPayload.button_7},");
 
             // End of line
             rawDataString.Append("\n");
@@ -819,7 +891,7 @@ static class AppData
 
 
 
-    
+
 
 
 
@@ -827,6 +899,188 @@ static class AppData
 
 
 }
+
+public class screeningData
+{
+    public DataTable dtableUtilityData;
+    public string[] mechanismsUD = new string[] { "HGF", "GKNOB", "FKNOB", "KKNOB", "TGRASP", "PGRASP","BUTTONS" };
+    public Dictionary<string, float> MASR;
+    public string mech;
+    public screeningData()
+    {
+        for (int i = 0; i < mechanismsUD.Length; i++)
+        {
+            string mech = mechanismsUD[i];
+            string usabilityCSVPath = Path.Combine(AppData.usuablitySDP, $"{mech}-usabilityData.csv");
+            dtableUtilityData = DataManager.loadCSV(usabilityCSVPath);
+            List<float> Result = new List<float>();
+
+            foreach (DataRow row in dtableUtilityData.Rows)
+            {
+                if (int.TryParse(row["Result"].ToString(), out int res))
+                {
+                    Result.Add(res);
+                }
+            }
+            if (Result.Count >= 5)
+            {
+
+                MASR.Add(AppData.selectedMechanism, Result[4]);
+            }
+            else
+            {
+                MASR.Add(AppData.selectedMechanism, 0f);
+
+            }
+        }
+    }
+}
+
+public class HyperCubeMechanism
+{
+    // public static string MECHPATH { get; private set; } = DataManager.mechPath;
+    public string name { get; private set; }
+    public string side { get; private set; }
+    public bool aromCompleted { get; private set; }
+    public ROM oldRom { get; private set; }
+    public ROM newRom { get; private set; }
+    public ROM currRom { get => newRom.isSet ? newRom : (oldRom.isSet ? oldRom : null); }
+    public float currSpeed { get; private set; } = -1f;
+    // Trial details for the mechanism.
+    public int trialNumberDay { get; private set; }
+    public int trialNumberSession { get; private set; }
+    public int totalTrialNumber { get; private set; }
+
+
+    public HyperCubeMechanism(string name, int sessno)
+    {
+        this.name = name?.ToUpper() ?? string.Empty;
+        // this.side = side;
+        // if (name != JediSerialPayload.MECHANISMS[6] && name != JediSerialPayload.MECHANISMS[7])
+        // {
+        oldRom = new ROM(this.name);
+        newRom = new ROM();
+        Debug.Log($"session number in:{sessno}, mech :{this.name}");
+        // }
+
+        aromCompleted = false;
+        // this.side = side;
+        currSpeed = -1f;
+        Debug.Log($"session number:{sessno}, mech :{this.name}");
+        UpdateTrialNumbers(sessno);
+    }
+
+    public bool IsMechanism(string mechName) => string.Equals(name, mechName, StringComparison.OrdinalIgnoreCase);
+
+    public bool IsSide(string sideName) => string.Equals(side, sideName, StringComparison.OrdinalIgnoreCase);
+
+    public bool IsSpeedUpdated() => currSpeed > 0;
+
+
+    public void NextTrail()
+    {
+        trialNumberDay += 1;
+        trialNumberSession += 1;
+    }
+
+    public float[] CurrentArom => currRom == null ? null : new float[] { currRom.aromMin, currRom.aromMax };
+    public float[] CurrentAromHGP => currRom == null ? null : new float[] { currRom.aromMin, currRom.aromMax, currRom.gripForce };
+
+
+
+    public void ResetAromValues()
+    {
+        newRom.SetArom(0, 0);
+        aromCompleted = false;
+    }
+
+    public void ResetAromValues(float force = 0)
+    {
+        newRom.SetArom(0, 0, 0);
+        aromCompleted = false;
+    }
+
+
+
+    public void SetNewAromValues(float amin, float amax)
+    {
+        newRom.SetArom(amin, amax);
+        if (amin != 0 || amax != 0) aromCompleted = true;
+        if (newRom.mechanism == null)
+        {
+            newRom.SetMechanism(this.name);
+        }
+    }
+    public void SetNewAromValues(float amin, float amax, float force)
+    {
+        newRom.SetArom(amin, amax, force);
+        if (amin != 0 || amax != 0) aromCompleted = true;
+        if (newRom.mechanism == null)
+        {
+            newRom.SetMechanism(this.name);
+        }
+    }
+
+    public void SaveAssessmentData()
+    {
+        if (aromCompleted)
+        {
+            // Save the new ROM values to the file.
+            newRom.WriteToAssessmentFile();
+        }
+    }
+    /*
+     * Function to update the trial numbers for the day and session for the mechanism for today.
+     */
+    public void UpdateTrialNumbers(int sessno)
+    {
+        var today = DateTime.Now.Date;
+        var mechanismName = this.name;
+        DataManager.dTableSession = DataManager.loadCSV(DataManager.sessionFile);
+
+        // Filter the rows manually instead of using AsEnumerable
+        List<DataRow> selRows = new List<DataRow>();
+        foreach (DataRow row in DataManager.dTableSession.Rows)
+        {
+            if (DateTime.TryParseExact(row["DateTime"].ToString(), DataManager.DATEFORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime rowDate)
+                && rowDate.Date == today
+                && row["Mechanism"].ToString() == mechanismName)
+            {
+                selRows.Add(row);
+            }
+        }
+
+        if (selRows.Count == 0)
+        {
+            trialNumberDay = 0;
+            trialNumberSession = 0;
+            return;
+        }
+
+        trialNumberDay = selRows.Max(row => Convert.ToInt32(row["TrialNumberDay"]));
+
+        // Filter again for session-specific trial numbers
+        List<DataRow> sessionRows = new List<DataRow>();
+        foreach (DataRow row in selRows)
+        {
+            if (int.TryParse(row["SessionNumber"].ToString(), out int sessionNumber) && sessionNumber == sessno)
+            {
+                sessionRows.Add(row);
+            }
+        }
+
+        if (sessionRows.Count == 0)
+        {
+            trialNumberSession = 0;
+            return;
+        }
+
+        UnityEngine.Debug.Log(sessionRows.Count);
+        trialNumberSession = sessionRows.Max(row => Convert.ToInt32(row["TrialNumberSession"]));
+    }
+
+}
+
 
 public static class JediSerialCom
 {
@@ -861,7 +1115,7 @@ public static class JediSerialCom
     //    serPort.ReadTimeout = 500;
     //    serPort.WriteTimeout = 500;
     //    reader = new Thread(serialreaderthread);
-     
+
     //}
 
     static public void InitSerialComm(string port)
@@ -911,32 +1165,32 @@ public static class JediSerialCom
         }
     }
 
-  
-   static  public void resetCount()
+
+    static public void resetCount()
     {
         _count = 0;
     }
 
-   static private void serialreaderthread()
+    static private void serialreaderthread()
     {
         byte[] _floatbytes = new byte[4];
 
         // start stop watch.
         while (stop == false)
         {
-           
+
             // Do nothing if in pause
             if (pause)
-            {  
+            {
                 continue;
             }
             try
             {
-                
+
                 // Read full packet.
                 if (readFullSerialPacket())
                 {
-                                                                                                                                                                                                                      
+
                     _count++;
                     JediSerialPayload.updateData();
                     newData = true;
@@ -947,7 +1201,7 @@ public static class JediSerialCom
 
                         AppData.dataTime.Add(new float[] { (float)AppData.CurrentTime() });
                         AppData.dataBuffers.Add(JediSerialPayload.data);
-                        JediSerialPayload.RaiseNewCubeData();
+                        // JediSerialPayload.RaiseNewCubeData();
                     }
                     // Debug.Log(AppData.dlogger);
                     //// Check if data is to be logged.
@@ -970,7 +1224,7 @@ public static class JediSerialCom
 
                     else
                     {
-                       
+
                         annotation = 0;
                     }
                 }
@@ -982,7 +1236,7 @@ public static class JediSerialCom
             }
             catch (TimeoutException)
             {
-             
+
                 continue;
             }
         }
@@ -995,7 +1249,7 @@ public static class JediSerialCom
         int chksum = 0;
         int _chksum;
         int rawbyte;
-      //  Debug.Log(serPort.ReadByte().ToString());
+        //  Debug.Log(serPort.ReadByte().ToString());
         // Header bytes
         if ((serPort.ReadByte() == 0xFF) && (serPort.ReadByte() == 0xFF))
         {
@@ -1005,7 +1259,7 @@ public static class JediSerialCom
             //  No. of bytes
             JediSerialPayload.plSz = serPort.ReadByte();
             chksum += JediSerialPayload.plSz;
-          
+
             // read payload
             for (int i = 0; i < JediSerialPayload.plSz - 1; i++)
             {
@@ -1015,19 +1269,19 @@ public static class JediSerialCom
                 JediSerialPayload.payloadBytes[i] = (byte)rawbyte;
             }
 
-           //    De.Log("ping");
+            //    De.Log("ping");
             // ensure check sum is correct.
-           // Debug.Log(JediSerialPayload.plSz);
+            // Debug.Log(JediSerialPayload.plSz);
             _chksum = serPort.ReadByte();
-           // Debug.Log(_chksum == (chksum & 0xFF));
+            // Debug.Log(_chksum == (chksum & 0xFF));
             return (_chksum == (chksum & 0xFF));
 
         }
-        
-        
+
+
         //    Debug.Log("Wrong Data");
-            return false;
-        
+        return false;
+
     }
 }
 

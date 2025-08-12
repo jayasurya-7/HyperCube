@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using TMPro;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 using System.IO;
 using System.Text;
 
@@ -139,7 +139,7 @@ public class UImanager : MonoBehaviour
     public GameObject[] assessmentScenes;
 
 
-    private GameSession currentGameSession;
+    // private GameSession currentGameSession;
 
 
     // Mech Reset Bool;
@@ -162,6 +162,7 @@ public class UImanager : MonoBehaviour
     float keyKnobMax = 0f;
     float graspMax = 0f;
     float graspMin = 0f;
+    bool runOnce;
 
     // Start is called before the first frame update
     void Start()
@@ -173,75 +174,75 @@ public class UImanager : MonoBehaviour
         tripodgrasp = false;
         //JediDataFormat.ReadSetJediDataFormat(AppData.jdfFilename);
         //ConnectToHypercube.Connect("COM10");
-        AppData.rom = new ROM();
+    //    AppData.rom = new ROM(AppData.selectedMechanism);
 
         //StartNewGameSession();
         //Debug.Log($"handle :{AppData.handleAngleMax}, handle  :{AppData.handleAngleMin}, grip :{AppData.handleGripForce},gross :{AppData.grossKnobMax},gross min:{AppData.grossKnobMin}, fine max:{AppData.fineKnobMax}, fine min :{AppData.fineKnobMin}," +
         //    $",key max : {AppData.keyKnobMax},key Min :{AppData.keyKnobMin}, grasp max :{AppData.graspMax},grasp Min :{AppData.graspMin}");
 
-        Debug.Log($"handle :{AppData.rom.handleMax}, handle  :{AppData.rom.handleMin}, grip :{AppData.rom.gripForce},gross :{AppData.rom.grossKnobMax},gross min:{AppData.rom.grossKnobMin}, fine max:" +
-            $"{AppData.rom.fineKnobMax}, fine min :{AppData.rom.fineKnobMin}," +
-            $",key max : {AppData.rom.keyKnobMax},key Min :{AppData.rom.keyKnobMin}, grasp max :{AppData.rom.tripodMax},grasp Min :{AppData.rom.tripodMin}");
+        // Debug.Log($"handle :{AppData.rom.handleMax}, handle  :{AppData.rom.handleMin}, grip :{AppData.rom.gripForce},gross :{AppData.rom.grossKnobMax},gross min:{AppData.rom.grossKnobMin}, fine max:" +
+        //     $"{AppData.rom.fineKnobMax}, fine min :{AppData.rom.fineKnobMin}," +
+        //     $",key max : {AppData.rom.keyKnobMax},key Min :{AppData.rom.keyKnobMin}, grasp max :{AppData.rom.tripodMax},grasp Min :{AppData.rom.tripodMin}");
 
 
     }
 
 
 
-    void StartNewGameSession()
-    {
-        currentGameSession = new GameSession
-        {
-            GameName = "ASSESSMENT",
-            Assessment = 1 // Example assessment value, adjust as needed
-        };
+    // void StartNewGameSession()
+    // {
+    //     currentGameSession = new GameSession
+    //     {
+    //         GameName = "ASSESSMENT",
+    //         Assessment = 1 // Example assessment value, adjust as needed
+    //     };
 
-        SessionManager.Instance.StartGameSession(currentGameSession);
-        Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
+    //     SessionManager.Instance.StartGameSession(currentGameSession);
+    //     Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
 
-        SetSessionDetails();
-    }
-
-
-    private void SetSessionDetails()
-    {
-
-        string device = "HYPERCUBE"; // Set the device name
-        string assistMode = "Null"; // Set the assist mode
-        string assistModeParameters = "Null"; // Set the assist mode parameters
-        string deviceSetupLocation = "Null"; // Set the device setup location
-        string gameParameter = "Null";
-        string mech = AppData.selectedMechanism;
-        SessionManager.Instance.SetDevice(device, currentGameSession);
-        SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
-        SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
-        SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
-        SessionManager.Instance.mechanism(mech, currentGameSession);
-
-    }
+    //     SetSessionDetails();
+    // }
 
 
-    void EndCurrentGameSession()
-    {
-        if (currentGameSession != null)
-        {
-            string trialDataFileLocation = "Null";
-            SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
+    // private void SetSessionDetails()
+    // {
 
-            SessionManager.Instance.EndGameSession(currentGameSession);
-        }
-    }
+    //     string device = "HYPERCUBE"; // Set the device name
+    //     string assistMode = "Null"; // Set the assist mode
+    //     string assistModeParameters = "Null"; // Set the assist mode parameters
+    //     string deviceSetupLocation = "Null"; // Set the device setup location
+    //     string gameParameter = "Null";
+    //     string mech = AppData.selectedMechanism;
+    //     SessionManager.Instance.SetDevice(device, currentGameSession);
+    //     SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
+    //     SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
+    //     SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
+    //     SessionManager.Instance.mechanism(mech, currentGameSession);
+
+    // }
+
+
+    // void EndCurrentGameSession()
+    // {
+    //     if (currentGameSession != null)
+    //     {
+    //         string trialDataFileLocation = "Null";
+    //         SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
+
+    //         SessionManager.Instance.EndGameSession(currentGameSession);
+    //     }
+    // }
 
     
 
     // Update is called once per frame
     void Update()
     {
-        if (AppData.rom.datetime == null)
-        {
-            Grip.SetActive(false);
-            menuButton1.SetActive(false);
-        }
+        // if (AppData.rom.datetime == null)
+        // {
+        //     Grip.SetActive(false);
+        //     menuButton1.SetActive(false);
+        // }
 
         if (BaseCanvas.gameObject.activeSelf)
         {
@@ -253,6 +254,7 @@ public class UImanager : MonoBehaviour
         }
         else if (HandGripCanvas.gameObject.activeSelf)
         {
+            AppData.selectedMech = new HyperCubeMechanism(AppData.hospno, AppData.currentSessionNumber);
             HandleAngleROM();
         }
         else if (GrossKnobCanvas.gameObject.activeSelf)
@@ -328,6 +330,11 @@ public class UImanager : MonoBehaviour
                 AppData.offsetRunOnce = false;
             }
         }
+        if (HandleMax && HandleMin)
+        {
+            HandGripCanvas.SetActive(false);
+            HandGripForceCanvas.SetActive(true);
+        }
         
     }
     public void offsetHandle() 
@@ -352,6 +359,8 @@ public class UImanager : MonoBehaviour
                 forceIns4.SetActive(true);
                 ForceBanner.color = Color.green;
                 handleGrip = true;
+                AppData.selectedMech.SetNewAromValues(AppData.handleAngleMin, AppData.handleAngleMax, AppData.handleGripForce);
+
             }
 
         }
@@ -407,8 +416,10 @@ public class UImanager : MonoBehaviour
                     //GrossInstruction_2.SetActive(false);
                     GrossInstruction_4.SetActive(false);
                     GrossInstruction_6.SetActive(true);
-                   grossBanner.color = Color.green;
+                    grossBanner.color = Color.green;
                     grossKnob = true;
+                    AppData.selectedMech.SetNewAromValues(AppData.grossKnobMin, AppData.grossKnobMax);
+                    
                 }
             }
         }
@@ -460,11 +471,13 @@ public class UImanager : MonoBehaviour
                     FineMinAngle.text = "Min angle: " + PlayerPrefs.GetFloat("Knob Fine Ang Min").ToString();
                     FineClockwise = false;
                     FineMinAngSet = true;
-                   // FineInstruction_2.SetActive(false);
+                    // FineInstruction_2.SetActive(false);
                     FineInstruction_4.SetActive(false);
                     FineInstruction_6.SetActive(true);
                     fineBanner.color = Color.green;
                     fineKnob = false;
+                    AppData.selectedMech.SetNewAromValues(AppData.fineKnobMin, AppData.fineKnobMax);
+                    
                 }
             }
         }
@@ -517,11 +530,12 @@ public class UImanager : MonoBehaviour
                     KeyMinAngle.text = "Min angle: " + PlayerPrefs.GetFloat("Knob Key Ang Min").ToString();
                     KeyClockwise = false;
                     KeyMinAngSet = true;
-                  //  KeyInstruction_2.SetActive(false);
+                    //  KeyInstruction_2.SetActive(false);
                     KeyInstruction_4.SetActive(false);
                     KeyInstruction_6.SetActive(true);
                     keyBanner.color = Color.green;
                     keyKnob = true;
+                    AppData.selectedMech.SetNewAromValues(AppData.keyKnobMin, AppData.keyKnobMax);
                 }
             }
         }
@@ -572,7 +586,7 @@ public class UImanager : MonoBehaviour
                 {
                     PlayerPrefs.SetFloat("Dist Max", (Mathf.Round((JediSerialPayload.btwDistance) * 10.0f) * 0.1f));
                     AppData.graspMax = (Mathf.Round((JediSerialPayload.btwDistance) * 10.0f) * 0.1f);
-
+                    
                     MinDistance.text = "Max distance: " + PlayerPrefs.GetFloat("Dist Max").ToString();
                    //GraspInstruction_2.SetActive(false);
                     GraspInstruction_4.SetActive(false);
@@ -585,8 +599,10 @@ public class UImanager : MonoBehaviour
             }
         }
         GraspInstruction_7.SetActive(GraspMaxSet && GraspMinSet);
-        if (GraspMaxSet && GraspMinSet) { 
+        if (GraspMaxSet && GraspMinSet)
+        {
             tripodBanner.color = Color.green;
+            AppData.selectedMech.SetNewAromValues(AppData.graspMin, AppData.graspMax);
         }
     }
 
@@ -602,6 +618,7 @@ public class UImanager : MonoBehaviour
             //forceIns1.SetActive(true);
             forceIns3.SetActive(false);
             forceIns4.SetActive(false);
+            AppData.selectedMech.ResetAromValues(0);
             ForceBanner.color = Color.red;
             Debug.Log(" grip Canvas 2 is active");
         }
@@ -615,6 +632,8 @@ public class UImanager : MonoBehaviour
             Instruction4.SetActive(false);
             Instruction5.SetActive(false);
             Instruction6.SetActive(false);
+            AppData.selectedMech.ResetAromValues(0);
+
             Banner.color = Color.red;
             handleRom = false;
             Debug.Log(" handle rom Canvas 2 is active");
@@ -631,6 +650,8 @@ public class UImanager : MonoBehaviour
             GrossInstruction_5.SetActive(false);
             GrossInstruction_7.SetActive(false);
             GrossInstruction_7.SetActive(false);
+            AppData.selectedMech.ResetAromValues();
+
             grossBanner.color = Color.red;
             grossKnob=false;
             Debug.Log(" gross Canvas 2 is active");
@@ -646,6 +667,8 @@ public class UImanager : MonoBehaviour
             KeyInstruction_5.SetActive(false);
             KeyInstruction_7.SetActive(false);
             KeyInstruction_6.SetActive(false);
+            AppData.selectedMech.ResetAromValues();
+
             keyBanner.color = Color.red;
             keyKnob = false;
             Debug.Log("key Canvas 2 is active");
@@ -663,7 +686,7 @@ public class UImanager : MonoBehaviour
             FineInstruction_6.SetActive(false);
             fineBanner.color = Color.red;    
             fineKnob = false;
-
+            AppData.selectedMech.ResetAromValues();
             Debug.Log(" fine Canvas 2 is active");
         }
         else if (TripodCanvas.gameObject.activeSelf)
@@ -677,6 +700,8 @@ public class UImanager : MonoBehaviour
             GraspInstruction_5.SetActive(false);
             GraspInstruction_6.SetActive(false);
             GraspInstruction_7.SetActive(false);
+            AppData.selectedMech.ResetAromValues();
+
             tripodBanner.color = Color.red;
             tripodgrasp = false;
             Debug.Log("tripod Canvas 2 is active");
@@ -687,6 +712,8 @@ public class UImanager : MonoBehaviour
     public void HandgripCanvasLoad()
     {
         HandGripCanvas.SetActive(true);
+        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
         BaseCanvas.SetActive(false);
   
     }
@@ -694,69 +721,83 @@ public class UImanager : MonoBehaviour
     public void HandgripForceCanvasLoad()
     {
         HandGripForceCanvas.SetActive(true);
+        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+
         BaseCanvas.SetActive(false);
     }
 
     public void GrossKnobCanvasLoad()
     {
         GrossKnobCanvas.SetActive(true);
+        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[2];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         BaseCanvas.SetActive(false);
     }
 
     public void FineKnobCanvasLoad()
     {
         FineKnobCanvas.SetActive(true);
+        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[3];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
         BaseCanvas.SetActive(false);
     }
 
     public void KeyKnobCanvasLoad()
     {
         KeyKnobCanvas.SetActive(true);
+        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[4];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
         BaseCanvas.SetActive(false);
     }
 
     public void TripodGraspCanvasLoad()
     {
         TripodCanvas.SetActive(true);
+        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[5];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         BaseCanvas.SetActive(false);
 
     }
 
     public void ReturnToHome()
     {
-      
-        handleAngleMin = (AppData.handleAngleMin == 0) ? AppData.rom.handleMin : AppData.handleAngleMin;
-        handleAngleMax = (AppData.handleAngleMax == 0) ? AppData.rom.handleMax : AppData.handleAngleMax;
-        handleGripForce = (AppData.handleGripForce < 0.7) ? AppData.rom.gripForce : AppData.handleGripForce;
-        grossKnobMin = (AppData.grossKnobMin >=AppData.rom.grossKnobMin) ? AppData.rom.grossKnobMin : AppData.grossKnobMin;
-        grossKnobMax = (AppData.grossKnobMax <= AppData.rom.grossKnobMax) ? AppData.rom.grossKnobMax : AppData.grossKnobMax;
-        fineKnobMax = (AppData.fineKnobMax <= AppData.rom.fineKnobMax) ? AppData.rom.fineKnobMax : AppData.fineKnobMax;
-        fineKnobMin = (AppData.fineKnobMin >= AppData.rom.fineKnobMin) ? AppData.rom.fineKnobMin : AppData.fineKnobMin;
-        keyKnobMin = (AppData.keyKnobMin >= AppData.rom.keyKnobMin) ? AppData.rom.keyKnobMin : AppData.keyKnobMin;
-        keyKnobMax = (AppData.keyKnobMax <= AppData.rom.keyKnobMax) ? AppData.rom.keyKnobMax : AppData.keyKnobMax;
-        graspMax =  AppData.graspMax;
-        graspMin =  AppData.graspMin;
-       
-        string dir = Path.Combine(AppData.idPath, "rom.csv");
-        if (!File.Exists(dir))
-        {
-            using (var writer = new StreamWriter(dir, false, Encoding.UTF8))
-            {
-                writer.WriteLine("datetime,handleMin,handleMax,gripForce,grossKnobMin,grossKnobMax,fineKnobMin,fineKnobMax,keyKnobMin,KeyKnobMax,tripodMin,tripodMax");
-            }
-        }
-        ROM values = new ROM(handleAngleMin, handleAngleMax, handleGripForce,grossKnobMin,grossKnobMax,fineKnobMin,fineKnobMax,keyKnobMin,
-            keyKnobMax,graspMin,graspMax,true);
-        Debug.Log($"before handle :{AppData.rom.handleMax}, handle  :{AppData.rom.handleMin}, grip :{AppData.rom.gripForce},gross :{AppData.rom.grossKnobMax},gross min:{AppData.rom.grossKnobMin}, fine max:" +
-           $"{AppData.rom.fineKnobMax}, fine min :{AppData.rom.fineKnobMin}," +
-           $",key max : {AppData.rom.keyKnobMax},key Min :{AppData.rom.keyKnobMin}, grasp max :{AppData.rom.tripodMax},grasp Min :{AppData.rom.tripodMin}");
-        //End the sessionfile, not sure whether it will be working or not
-        //EndCurrentGameSession();
 
-        Debug.Log($"after handle max:{handleAngleMax}, handle  :{handleAngleMin}, grip :{handleGripForce},gross max :{grossKnobMax},gross min:{grossKnobMin}, fine max:" +
-           $"{fineKnobMax}, fine min :{fineKnobMin}," +
-           $",key max : {keyKnobMax},key Min :{keyKnobMin}, grasp max :{graspMax},grasp Min :{graspMin}");
+        // handleAngleMin = (AppData.handleAngleMin == 0) ? AppData.rom.handleMin : AppData.handleAngleMin;
+        // handleAngleMax = (AppData.handleAngleMax == 0) ? AppData.rom.handleMax : AppData.handleAngleMax;
+        // handleGripForce = (AppData.handleGripForce < 0.7) ? AppData.rom.gripForce : AppData.handleGripForce;
+        // grossKnobMin = (AppData.grossKnobMin >=AppData.rom.grossKnobMin) ? AppData.rom.grossKnobMin : AppData.grossKnobMin;
+        // grossKnobMax = (AppData.grossKnobMax <= AppData.rom.grossKnobMax) ? AppData.rom.grossKnobMax : AppData.grossKnobMax;
+        // fineKnobMax = (AppData.fineKnobMax <= AppData.rom.fineKnobMax) ? AppData.rom.fineKnobMax : AppData.fineKnobMax;
+        // fineKnobMin = (AppData.fineKnobMin >= AppData.rom.fineKnobMin) ? AppData.rom.fineKnobMin : AppData.fineKnobMin;
+        // keyKnobMin = (AppData.keyKnobMin >= AppData.rom.keyKnobMin) ? AppData.rom.keyKnobMin : AppData.keyKnobMin;
+        // keyKnobMax = (AppData.keyKnobMax <= AppData.rom.keyKnobMax) ? AppData.rom.keyKnobMax : AppData.keyKnobMax;
+        // graspMax =  AppData.graspMax;
+        // graspMin =  AppData.graspMin;
+
+        // string dir = Path.Combine(AppData.idPath, "rom.csv");
+        // if (!File.Exists(dir))
+        // {
+        //     using (var writer = new StreamWriter(dir, false, Encoding.UTF8))
+        //     {
+        //         writer.WriteLine("datetime,handleMin,handleMax,gripForce,grossKnobMin,grossKnobMax,fineKnobMin,fineKnobMax,keyKnobMin,KeyKnobMax,tripodMin,tripodMax");
+        //     }
+        // }
+        // ROM values = new ROM(handleAngleMin, handleAngleMax, handleGripForce,grossKnobMin,grossKnobMax,fineKnobMin,fineKnobMax,keyKnobMin,
+        //     keyKnobMax,graspMin,graspMax,true);
+        // Debug.Log($"before handle :{AppData.rom.handleMax}, handle  :{AppData.rom.handleMin}, grip :{AppData.rom.gripForce},gross :{AppData.rom.grossKnobMax},gross min:{AppData.rom.grossKnobMin}, fine max:" +
+        //    $"{AppData.rom.fineKnobMax}, fine min :{AppData.rom.fineKnobMin}," +
+        //    $",key max : {AppData.rom.keyKnobMax},key Min :{AppData.rom.keyKnobMin}, grasp max :{AppData.rom.tripodMax},grasp Min :{AppData.rom.tripodMin}");
+        // //End the sessionfile, not sure whether it will be working or not
+        // //EndCurrentGameSession();
+
+        // Debug.Log($"after handle max:{handleAngleMax}, handle  :{handleAngleMin}, grip :{handleGripForce},gross max :{grossKnobMax},gross min:{grossKnobMin}, fine max:" +
+        //    $"{fineKnobMax}, fine min :{fineKnobMin}," +
+        //    $",key max : {keyKnobMax},key Min :{keyKnobMin}, grasp max :{graspMax},grasp Min :{graspMin}");
         SceneManager.LoadScene(homeScene);
+        AppData.selectedMech.SaveAssessmentData();
+        
     }
 
     public void BackToBaseCanvas()
@@ -768,6 +809,7 @@ public class UImanager : MonoBehaviour
         KeyKnobCanvas.SetActive(false);
         TripodCanvas.SetActive(false);
         BaseCanvas.SetActive(true);
+        AppData.selectedMech.SaveAssessmentData();
     }
 
     public void Next1()

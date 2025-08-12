@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 using UnityEngine.SceneManagement;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 using System;
 
 public class UIManagerPP : MonoBehaviour
@@ -21,7 +21,7 @@ public class UIManagerPP : MonoBehaviour
 
 	private float lastTimestamp = 0f, gameMoveTime =0f;
 
-    private GameSession currentGameSession;
+    // private GameSession currentGameSession;
 
 
 
@@ -35,56 +35,56 @@ public class UIManagerPP : MonoBehaviour
         //vdc.filePath = AppData.GameVideoLog(AppData.subjHospNum, AppData.plutoData.mechs[AppData.plutoData.mechIndex], AppData.game, AppData.regime);
         ////   Debug.Log(vdc.filePath);
         //vdc.StartCapture();
-        StartNewGameSession();
+        // StartNewGameSession();
 
     }
 
 
 
 
-    void StartNewGameSession()
-    {
-        currentGameSession = new GameSession
-        {
-           GameName = "Ping Pong",
-            Assessment = 0 // Example assessment value, adjust as needed
-        };
+    // void StartNewGameSession()
+    // {
+    //     currentGameSession = new GameSession
+    //     {
+    //        GameName = "Ping Pong",
+    //         Assessment = 0 // Example assessment value, adjust as needed
+    //     };
 
-        SessionManager.Instance.StartGameSession(currentGameSession);
-        Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
+    //     SessionManager.Instance.StartGameSession(currentGameSession);
+    //     Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
 
-        SetSessionDetails();
-    }
+    //     SetSessionDetails();
+    // }
 
 	         
-    private void SetSessionDetails()
-    {
-        string device = "HYPERCUBE"; // Set the device name
-        string assistMode = "Null"; // Set the assist mode
-        string assistModeParameters = "Null"; // Set the assist mode parameters
-        string deviceSetupLocation = "Null"; // Set the device setup location
-        string gameParameter = "Null";
-        string mech = AppData.selectedMechanism;
-        SessionManager.Instance.SetDevice(device, currentGameSession);
-        SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
-        SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
-        SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
-        SessionManager.Instance.mechanism(mech, currentGameSession);
+    // private void SetSessionDetails()
+    // {
+    //     string device = "HYPERCUBE"; // Set the device name
+    //     string assistMode = "Null"; // Set the assist mode
+    //     string assistModeParameters = "Null"; // Set the assist mode parameters
+    //     string deviceSetupLocation = "Null"; // Set the device setup location
+    //     string gameParameter = "Null";
+    //     string mech = AppData.selectedMechanism;
+    //     SessionManager.Instance.SetDevice(device, currentGameSession);
+    //     SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
+    //     SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
+    //     SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
+    //     SessionManager.Instance.mechanism(mech, currentGameSession);
 
-    }
+    // }
 
-    void EndCurrentGameSession()
-    {
+    // void EndCurrentGameSession()
+    // {
 		
 		
-        if (currentGameSession != null)
-		{
-			string trialDataFileLocation = AppData.trialDataFileLocationTemp;
-			SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
-			SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
-			SessionManager.Instance.EndGameSession(currentGameSession);
-		}
-    }
+    //     if (currentGameSession != null)
+	// 	{
+	// 		string trialDataFileLocation = AppData.trialDataFileLocationTemp;
+	// 		SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
+	// 		SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
+	// 		SessionManager.Instance.EndGameSession(currentGameSession);
+	// 	}
+    // }
 
 
 
@@ -151,8 +151,8 @@ public class UIManagerPP : MonoBehaviour
 			showFinished();
 			gameData.moveTime = gameMoveTime;
 			DataManager.getSuccessRate(gameData.enemyScore, gameData.playerScore);
-        	DataManager.writeUD();
-			EndCurrentGameSession();
+        	// DataManager.writeUD();
+			// EndCurrentGameSession();
 			gameData.isGameLogging = false;
 
             LoadScene("pong_menu");
@@ -207,7 +207,7 @@ public class UIManagerPP : MonoBehaviour
 	public void LoadScene(string sceneName)
 	{
 		//Application.LoadLevel(sceneName);
-		EndCurrentGameSession();
+		// EndCurrentGameSession();
 		gameData.StopLogging();
 		SceneManager.LoadScene(sceneName);
 	}

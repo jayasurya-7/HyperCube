@@ -192,6 +192,7 @@ public static class JediSerialPayload
                 }
                 byteArrayInx += JediDataFormat.FormatCharSize[Array.IndexOf(JediDataFormat.FormatChars, JediDataFormat.dataTypes[i])];
             }
+            RaiseNewCubeData();
 
             foreach (object o in data)
             {

@@ -18,13 +18,14 @@ public class FoodSpawn : MonoBehaviour
     }
 
     //spawn one piece of food
-    void Spawn() 
+    void Spawn()
     {
         // x position between left and right borders
         int x = (int)Random.Range(borderLeft.position.x, borderRight.position.x);
         // y position between top and bottom borders
         int y = (int)Random.Range(borderBottom.position.y, borderTop.position.y);
         Instantiate(FoodPrefab, new Vector2(x, y), Quaternion.identity);
+        gameData.totalTargets++;
     }
 
 }

@@ -22,7 +22,7 @@ public class BirdControl : MonoBehaviour
     public TMPro.TMP_Dropdown ControlMethod;
     public float angle1;
 
-    int totalLife = 5;
+    int totalLife = 3;
     int currentLife = 0;
     bool columnHit;
     public Image life;
@@ -235,35 +235,16 @@ public class BirdControl : MonoBehaviour
         }
         
     }
-    //public static float Angle2Screen(float angle)// Last used for handle surface testing
-    //{
-    //    //angle1 = angle;
+  
 
-    //    if (angle > 45f)
-    //    {
-    //        //return (-0.5f + (angle - 40) * (playSize) / (20 - (-90)));
-    //        return ((0.1636f * angle) - 10.8636f); // Last used for handle surface testing
-    //    }
-
-    //    else
-    //    {
-    //        return (bottombound);
-    //    }
-
-
-    //}
-
-    public void dropdownfn()
-    {
-        controlValue = ControlMethod.value;
-    }
+    
 
     public void ControlInput()//Previously used.
     {
         if (controlValue == 1)
         {
            // transform.position = new Vector2(this.transform.position.x, Angle2Screen(hyper1.instance.ang1));
-            transform.position = new Vector2(this.transform.position.x, Angle2Screen(AppData.angle_1));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_1));
 
             if (this.transform.position.y > topbound)
             {
@@ -312,7 +293,7 @@ public class BirdControl : MonoBehaviour
         }
         else if (controlValue == 3)
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenFineKnob(JediSerialPayload.angle_4));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_4));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -337,7 +318,7 @@ public class BirdControl : MonoBehaviour
         //}
         else if (controlValue == 4)
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenGrossKnob(JediSerialPayload.angle_2));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_2));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -350,7 +331,7 @@ public class BirdControl : MonoBehaviour
 
         else
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenKeyHold(JediSerialPayload.angle_3));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_3));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -369,33 +350,7 @@ public class BirdControl : MonoBehaviour
         
         if (PcMech == 1)
         {
-            //transform.position = new Vector2(this.transform.position.x, Angle2Screen(hyper1.instance.ang1));
-            //if (this.transform.position.y > topbound)
-            //{
-            //    transform.position = new Vector2(this.transform.position.x, topbound);
-            //}
-            //else if (this.transform.position.y < bottombound)
-            //{
-            //    transform.position = new Vector2(this.transform.position.x, bottombound);
-            //}
-            //if (hyper1.instance.force_total < 1)
-            //{
-            //    FlappyGameControl.instance.scrollSpeed = -3f;
-            //}
-            //else
-            //{
-            //    FlappyGameControl.instance.scrollSpeed = -hyper1.instance.force_total * 2f;
-            //}
-            transform.position = new Vector2(this.transform.position.x, Force2Screen(JediSerialPayload.totalForce));
-            if (this.transform.position.y > topbound)
-            {
-                transform.position = new Vector2(this.transform.position.x, topbound);
-            }
-            else if (this.transform.position.y < bottombound)
-            {
-                transform.position = new Vector2(this.transform.position.x, bottombound);
-            }
-            Debug.Log(JediSerialPayload.totalForce);
+            
 
         }
         else if (PcMech == 2)
@@ -438,7 +393,7 @@ public class BirdControl : MonoBehaviour
             //    transform.position = new Vector2(this.transform.position.x, bottombound);
             //}
 
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenTripodGrasp(AppData.avg));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(AppData.avg));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -460,7 +415,7 @@ public class BirdControl : MonoBehaviour
         }
         else if (PcMech == 5)
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenGrossKnob(JediSerialPayload.angle_2));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_2));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -473,7 +428,7 @@ public class BirdControl : MonoBehaviour
         }
         else if (PcMech == 6)
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenFineKnob(JediSerialPayload.angle_4));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_4));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -485,7 +440,7 @@ public class BirdControl : MonoBehaviour
         }
         else
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenKeyHold(JediSerialPayload.angle_3));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_3));
             if (this.transform.position.y > topbound)
             {
                 transform.position = new Vector2(this.transform.position.x, topbound);
@@ -497,128 +452,19 @@ public class BirdControl : MonoBehaviour
         }
 
     }
-    public static float Force2Screen(float force)
-    {   //float GripForce = PlayerPrefs.GetFloat("Grip force");
-        float GripForce = AppData.handleGripForce;
-        return (-2.3f + (force - 2.3f ) * (playSize) / (GripForce - 2.3f));
-    }
 
-    public static float Angle2Screen(float angle)// Last used for handle surface testing
+
+
+    public static float Angle2Screen(float angle)
     {
-        //angle1 = angle;
-        //float AngMin = PlayerPrefs.GetFloat("Handle Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Handle Ang Max");
-        float AngMin = AppData.handleAngleMin;
-        float AngMax =AppData.handleAngleMax;
-        if (angle > 45f)
-        {
-            //return (-0.5f + (angle - 40) * (playSize) / (20 - (-90)));
-            //return ((0.1636f * angle) - 10.8636f); // Last used for handle surface testing
-            return (-2.3f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
-        }
-
-        else
-        {
-            return (bottombound);
-        }
-
-
-    }
-    public static float Angle2ScreenTripodGrasp(float angle)// Last used for handle surface testing
-    {
-        //angle1 = angle;
-        //float DistMin = PlayerPrefs.GetFloat("Dist Min");
-        //float DistMax = PlayerPrefs.GetFloat("Dist Max");
-
-        float DistMin = AppData.graspMin;
-        float DistMax = AppData.graspMax;
-
-        //return (-0.5f + (angle - 40) * (playSize) / (20 - (-90)));
-        //return ((0.1636f * angle) - 10.8636f); // Last used for handle surface testing
-        return (-2.3f + (angle - DistMin) * (playSize) / (DistMax - DistMin));
-        
-
-       
-
-
-    }
-
-    public static float Angle2ScreenFineKnob(float angle)
-    {
-
-        //130 and -120 degrees.
-        // return Mathf.Clamp((0.036f * angle + 0.82f), bottombound, topbound);
-        //        float AngMin = PlayerPrefs.GetFloat("Knob Fine Ang Min");
-        //      float AngMax = PlayerPrefs.GetFloat("Knob Fine Ang Max");
-        float AngMin = AppData.fineKnobMin;
-        float AngMax = AppData.fineKnobMax;
+        float AngMin = AppData.selectedMech.CurrentArom[0];
+        float AngMax = AppData.selectedMech.CurrentArom[1];
         return (-2.3f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
 
     }
 
-    public static float Angle2ScreenGrossKnob(float angle)
-    {
 
-        //45 and -60 degrees.
-        ////return Mathf.Clamp((-0.085f * angle + 0.325f), bottombound, topbound);
-        //float AngMin = PlayerPrefs.GetFloat("Knob Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Knob Ang Max");
-
-        float AngMin = AppData.grossKnobMin;
-        float AngMax = AppData.grossKnobMax;
-        return (-2.3f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
-
-    }
-
-    public static float Angle2ScreenKeyHold(float angle)
-    {
-
-        //95 and -40 degrees.
-        //return Mathf.Clamp((-0.067f * angle + 2.865f), bottombound, topbound);
-        //float AngMin = PlayerPrefs.GetFloat("Knob Key Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Knob Key Ang Max");
-
-        float AngMin = AppData.keyKnobMin;
-        float AngMax = AppData.keyKnobMax;
-        return (-2.3f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
-
-    }
-
-    private void KeyboardControl()
-    {
-        if (Input.GetKey(KeyCode.UpArrow))
-        {
-            direction = Vector2.up;
-            this.transform.Translate(direction * speed * Time.deltaTime);
-        }
-        else if (Input.GetKey(KeyCode.DownArrow))
-        {
-            direction = Vector2.down;
-            this.transform.Translate(direction * speed * Time.deltaTime);
-        }
-        else
-        {
-            direction = Vector2.zero;
-        }
-    }
-    //private void PincerGraspControl()
-    //{
-    //    if (hyper1.instance.buttonPin6State == 0)
-    //    {
-    //        direction = Vector2.up;
-    //        this.transform.Translate(direction * speed * Time.deltaTime);
-    //    }
-    //    else if (hyper1.instance.buttonPin7State == 0)
-    //    {
-    //        direction = Vector2.down;
-    //        this.transform.Translate(direction * speed * Time.deltaTime);
-    //    }
-    //    else
-    //    {
-    //        direction = Vector2.zero;
-    //    }
-    //}
-
+  
 
     private void PincerGraspControl()
     {
@@ -674,25 +520,5 @@ public class BirdControl : MonoBehaviour
             direction = Vector2.zero;
         }
     }
-    public float MovingAverage(float values)
-    {
-        count++;
-
-
-        if (count > MovingAverageLength)
-        {
-            movingAverage = movingAverage + (values - movingAverage) / (MovingAverageLength + 1);
-        }
-        else
-        {
-            movingAverage += values;
-
-            if (count == MovingAverageLength)
-            {
-                movingAverage = movingAverage / count;
-
-            }
-        }
-        return movingAverage;
-    }
+   
 }

@@ -10,7 +10,7 @@ public class mechSceneHandler : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        ROM values = new ROM();
+        ROM values = new ROM(AppData.selectedMechanism);
         if (values.datetime != null)
         {
             AppData.handleAngleMax = values.handleMax;
@@ -27,8 +27,8 @@ public class mechSceneHandler : MonoBehaviour
         }
         else SceneManager.LoadScene(assessmentScene);
         string sessionNum = "Session_" + AppData.currentSessionNumber;
-        string pth = Path.Combine(AppData.rawDataPath, sessionNum, "RawData");
-        string gamepth = Path.Combine(AppData.rawDataPath, sessionNum, "GameData");
+        string pth = Path.Combine(AppData.idPath,"RawData");
+        string gamepth = Path.Combine(AppData.idPath, "GameData");
         AppData.rawData = pth;
         AppData.gameDataPath = gamepth;
         if (!Directory.Exists(pth) || !Directory.Exists(gamepth))

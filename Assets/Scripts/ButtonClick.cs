@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using TMPro;
 using System.IO;
 using System.IO.Ports;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 using System.Linq;
 using UnityEditor.Rendering;
 
@@ -49,7 +49,12 @@ public class ButtonClick : MonoBehaviour
     //public TMPro.TMP_Dropdown ComPort;
     public GameObject settingCanvas;
     public GameObject SpeedCanvas;
+    public GameObject UDCanvas;
+
     public GameObject Timer;
+    public Sprite rightIcon;
+    public Sprite wrongIcon;
+    public Image[] mechanismImages;
 
     public Text msg;
 
@@ -76,6 +81,11 @@ public class ButtonClick : MonoBehaviour
     private string snakeGame = "Snake Game";
     private string settings = "Settings";
     private string startScene = "Start";
+
+
+    public GameObject[] right;
+    public GameObject[] wrong;
+
 
     void Start()
     {
@@ -198,13 +208,35 @@ public class ButtonClick : MonoBehaviour
         SceneManager.LoadScene("Home");
     }
 
+    public void loadUsabilityPanel()
+    {
+        UDCanvas.SetActive(true);
+        AppData.scrData = new screeningData();
+        for (int i = 0; i < AppData.scrData.mechanismsUD.Length; i++)
+        {
+            string mech = AppData.scrData.mechanismsUD[i];
+            mechanismImages[i].sprite = 
+                (AppData.scrData.MASR[mech] == 1) ? rightIcon : wrongIcon;
+        }
+       
+
+    }
+    public void unloadUsabilityPanel()
+    {
+        UDCanvas.SetActive(false);
+    }
+
+
     public void HandGripGamesLoad()
     {
         Canvas.SetActive(false);
         HandGripCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         AppData.setUsabilityPath(AppData.selectedMechanism);
-        DataManager.setROM(AppData.handleAngleMin, AppData.handleAngleMax);
+        DataManager.setROM(AppData.selectedMech.CurrentArom[0], AppData.selectedMech.CurrentArom[1], AppData.selectedMech.CurrentArom[2]);
+
         PlayerPrefs.SetInt("Control Method", 1);
         PlayerPrefs.SetString("Mechanism", "Hand Grip");
     }
@@ -214,7 +246,8 @@ public class ButtonClick : MonoBehaviour
         HandGripCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
         AppData.setUsabilityPath(AppData.selectedMechanism);
-        DataManager.setROM(0f, AppData.handleGripForce);
+        
+        // DataManager.setROM(0f, AppData.handleGripForce);
 
         PlayerPrefs.SetInt("Control Method", 1);
         PlayerPrefs.SetString("Mechanism", "Hand Grip");
@@ -224,6 +257,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         PinchGraspCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[6];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         AppData.setUsabilityPath(AppData.selectedMechanism);
         DataManager.setROM(0f, 0f);
 
@@ -236,6 +271,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         ButtonsCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[7];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         AppData.setUsabilityPath(AppData.selectedMechanism);
         DataManager.setROM(0f, 0f);
 
@@ -248,8 +285,10 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         TripodGraspCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[5];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
         AppData.setUsabilityPath(AppData.selectedMechanism);
-        DataManager.setROM(AppData.graspMin, AppData.graspMax);
+                DataManager.setROM(AppData.selectedMech.CurrentArom[0], AppData.selectedMech.CurrentArom[1]);
+
 
         PlayerPrefs.SetInt("Control Method", 4);
         PlayerPrefs.SetString("Mechanism", "Tripod Grasp");
@@ -260,8 +299,10 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         GrossKnobCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[2];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+        Debug.Log($"selected mech:{AppData.selectedMech}");
         AppData.setUsabilityPath(AppData.selectedMechanism);
-        DataManager.setROM(AppData.grossKnobMin, AppData.grossKnobMax);
+        DataManager.setROM(AppData.selectedMech.CurrentArom[0], AppData.selectedMech.CurrentArom[1]);
 
         PlayerPrefs.SetInt("Control Method", 5);
         PlayerPrefs.SetString("Mechanism", "Gross Knob");
@@ -273,6 +314,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         FineKnobCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[3];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         AppData.setUsabilityPath(AppData.selectedMechanism);
         DataManager.setROM(AppData.fineKnobMin, AppData.fineKnobMax);
 
@@ -285,6 +328,8 @@ public class ButtonClick : MonoBehaviour
         Canvas.SetActive(false);
         KeyKnobCanvas.SetActive(true);
         AppData.selectedMechanism = JediSerialPayload.MECHANISMS[4];
+        AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
+
         AppData.setUsabilityPath(AppData.selectedMechanism);
         DataManager.setROM(AppData.keyKnobMin, AppData.keyKnobMax);
 

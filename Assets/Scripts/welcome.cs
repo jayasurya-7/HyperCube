@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 using System;
 
 using System.Collections;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 using System.IO.Ports;
 using System.Linq;
 using UnityEditor.Rendering;
@@ -58,7 +58,7 @@ public class welcome : MonoBehaviour
 
         string selectedPort = com;
 
-        if (selectedPort != "Null")
+        if (selectedPort != "Null" && !AppData.HyperCubeConnected)
         {
             JediDataFormat.ReadSetJediDataFormat(AppData.jdfFilename);
             ConnectToHypercube.Connect(selectedPort);
@@ -87,7 +87,7 @@ public class welcome : MonoBehaviour
 
     private void assessment()
     {
-        ROM romDate = new ROM();
+        ROM romDate = new ROM(AppData.selectedMechanism);
         string date = romDate.datetime;
         // Debug.Log($"AppData.oldAROM.datetime: {date}");
 
@@ -145,17 +145,29 @@ public class welcome : MonoBehaviour
             if (Directory.Exists(patientDir))
             {
                 string sessionFolder = Path.Combine(patientDir, "Sessions");
-                if (!Directory.Exists(sessionFolder)){
+                DataManager.romPath = Path.Combine(patientDir, "rom");
+                if (!Directory.Exists(DataManager.romPath))
+                {
+                    Directory.CreateDirectory(DataManager.romPath);
+                }
+                if (!Directory.Exists(sessionFolder))
+                {
                     Directory.CreateDirectory(sessionFolder);
                 }
                 string sessionfile = Path.Combine(sessionFolder, "sessions.csv");
+                DataManager.sessionFile = sessionfile;
                 if (!File.Exists(sessionfile))
                 {
                     using (var wr = new StreamWriter(sessionfile, false, Encoding.UTF8))
                     {
                         wr.WriteLine(String.Join(",", DataManager.SESSIONFILEHEADER));
                     }
-                    
+                    AppData.loadCurrentSessNo();
+
+                }
+                else
+                {
+                    AppData.loadCurrentSessNo();
                 }
                 string dateTimeNow = DateTime.Now.ToString("dd-MM-yyyy");
                 string usabilityData = Path.Combine(patientDir, "usabilityData");
@@ -185,31 +197,33 @@ public class welcome : MonoBehaviour
                     // AppData.usuablitySDP = usabilityCSVPath;    
 
                 }
-                string newDirPath = Path.Combine(patientDir, dateTimeNow);
+                string newDirPath = Path.Combine(patientDir,"rawData");
                 if (Directory.Exists(newDirPath))
                 {
-                    AppData.rawDataPath = newDirPath;
+                    AppData.rawData = newDirPath;
                 }
                 else
                 {
                     Directory.CreateDirectory(newDirPath);
-                    AppData.rawDataPath = newDirPath;
+                    AppData.rawData = newDirPath;
                     Debug.Log(newDirPath);
                 }
                 string baseDirectory = patientDir;
 
 
-                SessionManager.Initialize(baseDirectory);
+                // SessionManager.Initialize(baseDirectory);
 
-                SessionManager.Instance.Login();
+                // SessionManager.Instance.Login();
 
 
-                ROM romValues = new ROM();
-                Debug.Log($" date : {romValues.datetime}");
+                // ROM romValues = new ROM(AppData.selectedMechanism);
+                // Debug.Log($" date : {romValues.datetime}");
                 AppData.hospno = p_hospno;
+                AppData.startTime = DateTime.Now;
 
-                if (romValues.datetime == null) SceneManager.LoadScene("ROM Assessment");
-                assessment();
+                // if (romValues.datetime == null) SceneManager.LoadScene("ROM Assessment");
+                //assessment();
+                SceneManager.LoadScene("ROM Assessment");
                 // SceneManager.LoadScene("Home");
 
             }

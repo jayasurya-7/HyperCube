@@ -284,7 +284,7 @@ public class PlayerController_Car2D : MonoBehaviour
     {
          if (controlValue == 0)
         {
-            Vector2 target_pos = new Vector3(Angle2Screen(Average(angles)), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
+            Vector2 target_pos = new Vector3(Angle2Screen2(Average(angles)), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
             rigBody2D.MovePosition(target_pos);
             if (movePlayerRot)
             {
@@ -348,18 +348,7 @@ public class PlayerController_Car2D : MonoBehaviour
         
         if (PcMech == 1)
         {
-            Vector2 target_pos = new Vector3(Angle2Screen(JediSerialPayload.angle_1), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
-            rigBody2D.MovePosition(target_pos);
-            if (movePlayerRot)
-            {
-                float num = 0.0f;
-                if (rigBody2D.position.x < playerMaxX && rigBody2D.position.x > playerMinX)
-                {
-                    Vector2 velocity = (rigBody2D.position - target_pos) / Time.deltaTime;
-                    num = velocity.x;
-                }
-                rigBody2D.rotation = Mathf.SmoothStep(rigBody2D.rotation, num * playerRot, Time.deltaTime * playerRotSpeed);
-            }
+            
         }
         else if (PcMech == 2)
         {
@@ -402,7 +391,7 @@ public class PlayerController_Car2D : MonoBehaviour
         }
         else if (PcMech == 5)
         {
-            Vector2 target_pos = new Vector3(Angle2screenGrossKnob(JediSerialPayload.angle_2), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
+            Vector2 target_pos = new Vector3(Angle2Screen2(JediSerialPayload.angle_2), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
             rigBody2D.MovePosition(target_pos);
             if (movePlayerRot)
             {
@@ -418,7 +407,7 @@ public class PlayerController_Car2D : MonoBehaviour
         }
         else if (PcMech == 6)
         {
-            Vector2 target_pos = new Vector3(Angle2screenFineKnob(JediSerialPayload.angle_4), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
+            Vector2 target_pos = new Vector3(Angle2Screen2(JediSerialPayload.angle_4), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
             rigBody2D.MovePosition(target_pos);
             if (movePlayerRot)
             {
@@ -434,7 +423,7 @@ public class PlayerController_Car2D : MonoBehaviour
         }
         else
         {
-            Vector2 target_pos = new Vector3(Angle2screenKeyKnob(JediSerialPayload.angle_3), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
+            Vector2 target_pos = new Vector3(Angle2Screen2(JediSerialPayload.angle_3), rigBody2D.position.y, 0f); //Replace angles value with the encoder value
             rigBody2D.MovePosition(target_pos);
             if (movePlayerRot)
             {
@@ -450,40 +439,6 @@ public class PlayerController_Car2D : MonoBehaviour
 
     }
 
-
-
-
-    public static float Angle2Screen(float angle)
-    {
-        // return (value - from1) / (to1 - from1) * (to2 - from2) + from2;
-        //float AngMin = PlayerPrefs.GetFloat("Handle Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Handle Ang Max");
-
-
-        //return b1 + (s - a1) * (b2 - b1) / (a2 - a1);
-        //return((angle- AppData.aROM()[0])/(playSize- AppData.aROM()[0])*(-playSize -AppData.aROM()[1])+AppData.aROM()[1]);
-
-        //set rom[0],rom[1] to the maximum
-        //
-        //return Mathf.Clamp(-playSize + (angle - rom[0]) * (2 * playSize) / (rom[1] - rom[0]), bottombound, topbound);
-        //return Mathf.Clamp(-playSize + (angle - AngMin) * (2 * playSize) / (AngMax - AngMin), bottombound, topbound);
-
-        //return Mathf.Clamp((0.2f*hyper1.instance.ang1-18.5f), bottombound, topbound); //handle encoder value.
-        //return Mathf.Clamp((0.11f * hyper1.instance.ang2 - 7.7f), bottombound, topbound);
-
-
-
-
-
-        float AngMin = AppData.handleAngleMin;
-        float AngMax = AppData.handleAngleMax;
-
-
-
-
-        return Mathf.Clamp((-2.3f + (angle - AngMin) * (playSize) / (AngMax - AngMin)), bottombound, topbound); 
-    }
-
     public static float Angle2Screen1(float angle)
     {
        
@@ -495,45 +450,10 @@ public class PlayerController_Car2D : MonoBehaviour
         //float DistMin = PlayerPrefs.GetFloat("Dist Min");
         //float DistMax = PlayerPrefs.GetFloat("Dist Max");
 
-        float DistMin = AppData.graspMin;
-        float DistMax = AppData.graspMax;
+        float DistMin = AppData.selectedMech.CurrentArom[0];
+        float DistMax = AppData.selectedMech.CurrentArom[1];
         return Mathf.Clamp((-6f + (angle - DistMin) * (playSize) / (DistMax - DistMin)), bottombound, topbound);
         //return Mathf.Clamp((-17.38f + (angle) * (playSize) / (DistMax - DistMin)), bottombound, topbound);
-    }
-
-    public static float Angle2screenGrossKnob(float angle)
-    {
-        //float AngMin = PlayerPrefs.GetFloat("Knob Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Knob Ang Max");
-
-        float AngMin = AppData.grossKnobMin;
-        float AngMax = AppData.grossKnobMax;
-        return Mathf.Clamp((-6f + (angle - AngMin) * (playSize) / (AngMax - AngMin)), bottombound, topbound);
-    }
-
-    public static float Angle2screenFineKnob(float angle)
-    {
-        //float AngMin = PlayerPrefs.GetFloat("Knob Fine Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Knob Fine Ang Max");
-
-        float AngMin = AppData.fineKnobMin;
-        float AngMax = AppData.fineKnobMax;
-        return Mathf.Clamp((-6f + (angle - AngMax) * (playSize) / (AngMax - AngMin)), bottombound, topbound);
-    }
-
-    public static float Angle2screenKeyKnob(float angle)
-    {
-        //float AngMin = PlayerPrefs.GetFloat("Knob Key Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Knob Key Ang Max");
-        float AngMin = AppData.keyKnobMin;
-        float AngMax = AppData.keyKnobMax;
-        return Mathf.Clamp((-6f + (angle - AngMin) * (playSize) / (AngMax - AngMin)), bottombound, topbound);
-    }
-
-
-    public void dropodownfn()
-    {
-        controlValue = ControlMethod.value;
     }
 
 
@@ -568,23 +488,6 @@ public class PlayerController_Car2D : MonoBehaviour
 
     }
 
-    private void KeyboardControl()
-    {
-        playerVelX = Input.GetAxis("Horizontal");
-       // Debug.Log(playerVelX);
-        rigBody2D.velocity = new Vector3(playerVelX, 0, 0) * playerSideSpeed;
-        rigBody2D.position = new Vector3(Mathf.Clamp(rigBody2D.position.x, playerMinX, playerMaxX), playerPosY, 0f);
-        if (movePlayerRot)
-        {
-            float num = 0.0f;
-            if (rigBody2D.position.x < playerMaxX && rigBody2D.position.x > playerMinX)
-            {
-                num = rigBody2D.velocity.x;
-            }
-            rigBody2D.rotation = Mathf.Lerp(rigBody2D.rotation, num * -playerRot, Time.deltaTime * playerRotSpeed);
-
-        }
-    }
 
     private void PincerGraspControl()
     {

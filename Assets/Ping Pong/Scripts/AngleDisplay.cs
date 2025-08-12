@@ -23,16 +23,16 @@ public class AngleDisplay : MonoBehaviour
         if (PlayerPrefs.GetInt("Control Method") == 5) 
         {
             AngleDisplayCanvas.SetActive(true);
-            MaxAngle.text = AppData.grossKnobMax.ToString();
-            MinAngle.text = AppData.grossKnobMin.ToString();
+            MaxAngle.text = AppData.selectedMech.CurrentArom[1].ToString();
+            MinAngle.text = AppData.selectedMech.CurrentArom[0].ToString();
            // CurrentAngle.text = hyper1.instance.ang2.ToString();
             CurrentAngle.text = JediSerialPayload.angle_2.ToString();
         }
         else if (PlayerPrefs.GetInt("Control Method") == 6)
         {
             AngleDisplayCanvas.SetActive(true);
-            MaxAngle.text = AppData.fineKnobMax.ToString();
-            MinAngle.text = AppData.fineKnobMin.ToString();
+            MaxAngle.text = AppData.selectedMech.CurrentArom[1].ToString();
+            MinAngle.text = AppData.selectedMech.CurrentArom[0].ToString();
             //CurrentAngle.text = hyper1.instance.ang4.ToString();
             CurrentAngle.text = JediSerialPayload.angle_4.ToString();
 
@@ -40,8 +40,8 @@ public class AngleDisplay : MonoBehaviour
         else if (PlayerPrefs.GetInt("Control Method") == 7)
         {
             AngleDisplayCanvas.SetActive(true);
-            MaxAngle.text = AppData.graspMax.ToString();
-            MinAngle.text = AppData.graspMin.ToString();
+            MaxAngle.text = AppData.selectedMech.CurrentArom[1].ToString();
+            MinAngle.text = AppData.selectedMech.CurrentArom[0].ToString();
             //  CurrentAngle.text = hyper1.instance.ang3.ToString();
             CurrentAngle.text = JediSerialPayload.angle_3.ToString();
 

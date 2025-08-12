@@ -19,29 +19,30 @@ public class AngleDisplayCar : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (PlayerPrefs.GetInt("Control Method") == 5)
+         if (PlayerPrefs.GetInt("Control Method") == 5) 
         {
             AngleDisplayCanvas.SetActive(true);
-            MaxAngle.text = AppData.grossKnobMax.ToString();
-            MinAngle.text = AppData.grossKnobMin.ToString();
-           // CurrentAngle.text = (Mathf.Round((hyper1.instance.ang2) * 10.0f) * 0.1f).ToString();
-            CurrentAngle.text = (Mathf.Round((JediSerialPayload.angle_2) * 10.0f) * 0.1f).ToString();
+            MaxAngle.text = AppData.selectedMech.CurrentArom[1].ToString();
+            MinAngle.text = AppData.selectedMech.CurrentArom[0].ToString();
+           // CurrentAngle.text = hyper1.instance.ang2.ToString();
+            CurrentAngle.text = JediSerialPayload.angle_2.ToString();
         }
         else if (PlayerPrefs.GetInt("Control Method") == 6)
         {
             AngleDisplayCanvas.SetActive(true);
-            MaxAngle.text = AppData.fineKnobMax.ToString();
-            MinAngle.text = AppData.fineKnobMin.ToString();
-            CurrentAngle.text = (Mathf.Round((JediSerialPayload.angle_4) * 10.0f) * 0.1f).ToString();
-            //  CurrentAngle.text = (Mathf.Round((hyper1.instance.ang4) * 10.0f) * 0.1f).ToString();
+            MaxAngle.text = AppData.selectedMech.CurrentArom[1].ToString();
+            MinAngle.text = AppData.selectedMech.CurrentArom[0].ToString();
+            //CurrentAngle.text = hyper1.instance.ang4.ToString();
+            CurrentAngle.text = JediSerialPayload.angle_4.ToString();
+
         }
         else if (PlayerPrefs.GetInt("Control Method") == 7)
         {
             AngleDisplayCanvas.SetActive(true);
-            MaxAngle.text = AppData.keyKnobMax.ToString();
-            MinAngle.text = AppData.keyKnobMin.ToString();
-            //    CurrentAngle.text = (Mathf.Round((hyper1.instance.ang3) * 10.0f) * 0.1f).ToString();
-            CurrentAngle.text = (Mathf.Round((JediSerialPayload.angle_3) * 10.0f) * 0.1f).ToString();
+            MaxAngle.text = AppData.selectedMech.CurrentArom[1].ToString();
+            MinAngle.text = AppData.selectedMech.CurrentArom[0].ToString();
+            //  CurrentAngle.text = hyper1.instance.ang3.ToString();
+            CurrentAngle.text = JediSerialPayload.angle_3.ToString();
 
         }
 

@@ -4,7 +4,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 public class GameController : MonoBehaviour
 {
 	public GameObject[] asteroids;
@@ -31,8 +31,9 @@ public class GameController : MonoBehaviour
 	public GameObject Canvas;
 	public GameObject PauseCanvas;
 
-    private GameSession currentGameSession;
+    // private GameSession currentGameSession;
     private float lastTimestamp = 0f, gameMoveTime = 0f;
+	private int highScore = 1000;
 
     float countDownTimer;
 	void Start()
@@ -43,7 +44,7 @@ public class GameController : MonoBehaviour
 		//();
 		score = 0;
 		UpdateScore();
-		
+
 		gameOver = false;
 		gameOverText.text = "";
 		Paused = false;
@@ -56,10 +57,11 @@ public class GameController : MonoBehaviour
 			//AppData.offset = float.Parse(JediSerialPayload.data[2].ToString());
 			AppData.offsetRunOnce = true;
 		}
-        highScoreText.text = "High Score:" + PlayerPrefs.GetInt("highScore").ToString();
+		highScoreText.text = "High Score:" + PlayerPrefs.GetInt("highScore").ToString();
 		StartCoroutine(SpawnWaves());
-		StartNewGameSession();
-		gameData.isGameLogging= true;
+		// StartNewGameSession();
+		gameData.isGameLogging = true;
+		AppData.StartNewTrial();
 		
 	}
 
@@ -76,6 +78,7 @@ public class GameController : MonoBehaviour
 		restartText.text = "";
 		if (!PlayerPrefs.HasKey("highScore")) PlayerPrefs.SetInt("highScore", 100);
         gameData.isGameLogging = true;
+		AppData.StartNewTrial();
         highScoreText.text = "High Score:" + PlayerPrefs.GetInt("highScore").ToString();
 		StartCoroutine(SpawnWaves());
 	}
@@ -100,6 +103,8 @@ public class GameController : MonoBehaviour
 		{
 			gameData.isGameLogging = false;
             restart = true;
+			DataManager.getSuccessRate(highScore, gameData.gameScore);
+			AppData.StopTrial();
 			restartText.text = "Press 'R' to Restart";
 			//h.Stop_data_log();
 			GameOverCanvas.SetActive(true);
@@ -109,7 +114,7 @@ public class GameController : MonoBehaviour
 		if (restart) {
 			if (Input.GetKeyDown(KeyCode.R)) {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-				StartNewGameSession();
+				// StartNewGameSession();
                 //player.SetActive(true);
                 //restartGame();
             }
@@ -176,7 +181,7 @@ public class GameController : MonoBehaviour
 
 		}
 		gameOver = true;
-		EndCurrentGameSession();
+		// EndCurrentGameSession();
 		Debug.Log(gameOver);
 		gameOverText.text = "GAME OVER";
 		hyper.Stop_data_log();
@@ -190,51 +195,7 @@ public class GameController : MonoBehaviour
 		Canvas.SetActive(false);
 		Time.timeScale = 0;
 	}
-    void StartNewGameSession()
-    {
-        currentGameSession = new GameSession
-        {
-            GameName = PlayerPrefs.GetString("Game name"),
-            Assessment = 0 // Example assessment value, adjust as needed
-        };
-
-        SessionManager.Instance.StartGameSession(currentGameSession);
-        Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
-
-        SetSessionDetails();
-    }
-
-
-    private void SetSessionDetails()
-    {
-
-        string device = "HYPERCUBE"; // Set the device name
-        string assistMode = "Null"; // Set the assist mode
-        string assistModeParameters = "Null"; // Set the assist mode parameters
-        string deviceSetupLocation = "Null"; // Set the device setup location
-        string gameParameter = "Null";
-        string mech = AppData.selectedMechanism;
-        SessionManager.Instance.SetDevice(device, currentGameSession);
-        SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
-        SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
-        SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
-        SessionManager.Instance.mechanism(mech, currentGameSession);
-
-
-
-    }
-
-    void EndCurrentGameSession()
-    {
-        if (currentGameSession != null)
-        {
-            string trialDataFileLocation = AppData.trialDataFileLocationTemp;
-            SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
-            SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
-            SessionManager.Instance.EndGameSession(currentGameSession);
-        }
-    }
-
+   
 
     public void StartGame()
 	{
@@ -263,7 +224,8 @@ public class GameController : MonoBehaviour
 		//SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 		Time.timeScale = 1;
 		gameData.isGameLogging = false;
-		EndCurrentGameSession();
+		AppData.StopTrial();
+		// EndCurrentGameSession();
 		gameData.StopLogging();
 
     }

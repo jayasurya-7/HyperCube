@@ -17,7 +17,7 @@ using System.Data;
 using System.Drawing;
 using Random = UnityEngine.Random;
 using UnityEngine.SceneManagement;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 using System.IO;
 
 public class hyper1 : MonoBehaviour
@@ -65,7 +65,7 @@ public class hyper1 : MonoBehaviour
     public static float timer_;
 
 
-    private GameSession currentGameSession;
+    // private GameSession currentGameSession;
 
 
     // Start is called before the first frame update
@@ -157,70 +157,70 @@ public class hyper1 : MonoBehaviour
     }
     public void start_data_log()
     {
-        Debug.Log("not created");
-        //timerstart = true;
-        //String name = name_subject.text;
-        //string condition = condition_subject.text;
-        //string trial_number = trial_no.text;
-        //string Hosp_number = Hos_.text;
-        string Hosp_number = AppData.hospno;
-        string Game_name = PlayerPrefs.GetString("Game name");
-        string Mech_name = PlayerPrefs.GetString("Mechanism");
-        //string pth = "C:\\Users\\SRIRAMACHANDRAN\\Desktop\\HypercubeData\\";
-        string pth = Path.Combine(AppData.rawDataPath, "RawData");
+        // Debug.Log("not created");
+        // //timerstart = true;
+        // //String name = name_subject.text;
+        // //string condition = condition_subject.text;
+        // //string trial_number = trial_no.text;
+        // //string Hosp_number = Hos_.text;
+        // string Hosp_number = AppData.hospno;
+        // string Game_name = PlayerPrefs.GetString("Game name");
+        // string Mech_name = PlayerPrefs.GetString("Mechanism");
+        // //string pth = "C:\\Users\\SRIRAMACHANDRAN\\Desktop\\HypercubeData\\";
+        // string pth = Path.Combine(AppData.rawDataPath, "RawData");
 
-        if (!Directory.Exists(AppData.rawData))
-        {
-            Directory.CreateDirectory(AppData.rawData);
-            Debug.Log(AppData.rawData);
-        }
-        else
-        {
-            Debug.Log("not created");
-        }
-        string dateTimeNow = DateTime.Now.ToString("dd-MM-yyyy");
+        // if (!Directory.Exists(AppData.rawData))
+        // {
+        //     Directory.CreateDirectory(AppData.rawData);
+        //     Debug.Log(AppData.rawData);
+        // }
+        // else
+        // {
+        //     Debug.Log("not created");
+        // }
+        // string dateTimeNow = DateTime.Now.ToString("dd-MM-yyyy");
 
-        string total_path = Game_name + '-' + Mech_name;
-        //string pth = "D:\\HypercubeData\\";
-        //string pth = "C:\\Users\\DELL\\Desktop\\Hypercube Data\\";
-        //string pth = "C:\\Users\\Siva\\Desktop\\HypercubeGames23\\Data\\";
-        //string pth = "C:\\Users\\aravi\\Desktop\\Hypercube data\\";
-        //string total_path = pth + Hosp_number + "-" + Game_name + "-" + Mech_name;
+        // string total_path = Game_name + '-' + Mech_name;
+        // //string pth = "D:\\HypercubeData\\";
+        // //string pth = "C:\\Users\\DELL\\Desktop\\Hypercube Data\\";
+        // //string pth = "C:\\Users\\Siva\\Desktop\\HypercubeGames23\\Data\\";
+        // //string pth = "C:\\Users\\aravi\\Desktop\\Hypercube data\\";
+        // //string total_path = pth + Hosp_number + "-" + Game_name + "-" + Mech_name;
 
-        folderpath = total_path;
-        //  Directory.CreateDirectory(total_path);
+        // folderpath = total_path;
+        // //  Directory.CreateDirectory(total_path);
 
-        sessionlocation.datafile = pth + Hosp_number;
-        sessionlocation.filename = Game_name + "-" + Mech_name;
-        sessionlocation.gameName = Game_name;
-        //string baseDirectory = sessionlocation.datafile;
-        //SessionManager.Initialize(baseDirectory);
-
-
-        //change_color();
-
-        string filename = Mech_name + "-" + Game_name + "-" + DateTime.UtcNow.ToLocalTime().ToString("yy-MM-dd-HH-mm-ss") +
-             "-" + ".csv";
-        string rawDataFile = Path.Combine(AppData.rawData, filename);
-        AppData.trialDataFileLocationTemp = rawDataFile;
-        savepath = filename;
-        PlayerPrefs.SetString("data", rawDataFile);
-        //saver(total_path);
-        AppData.dlogger = new DataLogger(rawDataFile, "");
-        //  File.Create(rawDataFile).Dispose();
-
-        if (!File.Exists(rawDataFile))
-        {
-            Debug.Log(rawDataFile);
-            /*****header setting***/
-            string clientHeader = $"\"TIME\",\"F1\",\"F2\",\"ang1\",\"ang2\",\"ang3\",\"ang4\",\"dist1\",\"dist2\",\"B1\",\"B2\",\"B3\",\"B4\",\"B5\",\"B6\",\"B7\",{Environment.NewLine}";
+        // sessionlocation.datafile = pth + Hosp_number;
+        // sessionlocation.filename = Game_name + "-" + Mech_name;
+        // sessionlocation.gameName = Game_name;
+        // //string baseDirectory = sessionlocation.datafile;
+        // //SessionManager.Initialize(baseDirectory);
 
 
+        // //change_color();
 
-            File.WriteAllText(rawDataFile, clientHeader);
+        // string filename = Mech_name + "-" + Game_name + "-" + DateTime.UtcNow.ToLocalTime().ToString("yy-MM-dd-HH-mm-ss") +
+        //      "-" + ".csv";
+        // string rawDataFile = Path.Combine(AppData.rawData, filename);
+        // AppData.trialDataFileLocationTemp = rawDataFile;
+        // savepath = filename;
+        // PlayerPrefs.SetString("data", rawDataFile);
+        // //saver(total_path);
+        // AppData.dlogger = new DataLogger(rawDataFile, "");
+        // //  File.Create(rawDataFile).Dispose();
+
+        // if (!File.Exists(rawDataFile))
+        // {
+        //     Debug.Log(rawDataFile);
+        //     /*****header setting***/
+        //     string clientHeader = $"\"TIME\",\"F1\",\"F2\",\"ang1\",\"ang2\",\"ang3\",\"ang4\",\"dist1\",\"dist2\",\"B1\",\"B2\",\"B3\",\"B4\",\"B5\",\"B6\",\"B7\",{Environment.NewLine}";
 
 
-        }
+
+        //     File.WriteAllText(rawDataFile, clientHeader);
+
+
+        // }
 
 
 

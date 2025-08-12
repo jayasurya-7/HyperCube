@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
 using UnityEngine.SceneManagement;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 using System;
 public class Snake : MonoBehaviour
 {
@@ -19,7 +19,7 @@ public class Snake : MonoBehaviour
     public AudioSource GameOverSound;
     public AudioSource PauseSound;
     public AudioSource UnpauseSound;
-    private GameSession currentGameSession;
+    // private GameSession currentGameSession;
     private float lastTimestamp = 0f, gameMoveTime = 0f;
 
     // Start is called before the first frame update
@@ -28,9 +28,10 @@ public class Snake : MonoBehaviour
         gameData.isGameLogging = true;
         InvokeRepeating("Move", 0.3f, 0.3f);
         Time.timeScale = 1;
-        StartNewGameSession();
+        AppData.StartNewTrial();
+        // StartNewGameSession();
         //hyper1.instance.start_data_log();
-       
+
 
     }
 
@@ -77,50 +78,50 @@ public class Snake : MonoBehaviour
     }
 
 
-    void StartNewGameSession()
-    {
-        currentGameSession = new GameSession
-        {
-            GameName = "Snake game",
-            Assessment = 0 // Example assessment value, adjust as needed
-        };
+    // void StartNewGameSession()
+    // {
+    //     currentGameSession = new GameSession
+    //     {
+    //         GameName = "Snake game",
+    //         Assessment = 0 // Example assessment value, adjust as needed
+    //     };
 
-        SessionManager.Instance.StartGameSession(currentGameSession);
-        Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
+    //     SessionManager.Instance.StartGameSession(currentGameSession);
+    //     Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
 
-        SetSessionDetails();
-    }
-
-
-    private void SetSessionDetails()
-    {
-
-        string device = "HYPERCUBE"; // Set the device name
-        string assistMode = "Null"; // Set the assist mode
-        string assistModeParameters = "Null"; // Set the assist mode parameters
-        string deviceSetupLocation = "Null"; // Set the device setup location
-        string gameParameter = "Null";
-        string mech = AppData.selectedMechanism;
-        SessionManager.Instance.SetDevice(device, currentGameSession);
-        SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
-        SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
-        SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
-        SessionManager.Instance.mechanism(mech, currentGameSession);
+    //     SetSessionDetails();
+    // }
 
 
+    // private void SetSessionDetails()
+    // {
 
-    }
+    //     string device = "HYPERCUBE"; // Set the device name
+    //     string assistMode = "Null"; // Set the assist mode
+    //     string assistModeParameters = "Null"; // Set the assist mode parameters
+    //     string deviceSetupLocation = "Null"; // Set the device setup location
+    //     string gameParameter = "Null";
+    //     string mech = AppData.selectedMechanism;
+    //     SessionManager.Instance.SetDevice(device, currentGameSession);
+    //     SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
+    //     SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
+    //     SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
+    //     SessionManager.Instance.mechanism(mech, currentGameSession);
 
-    void EndCurrentGameSession()
-    {
-        if (currentGameSession != null)
-        {
-            string trialDataFileLocation = AppData.trialDataFileLocationTemp;
-            SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
-            SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
-            SessionManager.Instance.EndGameSession(currentGameSession);
-        }
-    }
+
+
+    // }
+
+    // void EndCurrentGameSession()
+    // {
+    //     if (currentGameSession != null)
+    //     {
+    //         string trialDataFileLocation = AppData.trialDataFileLocationTemp;
+    //         SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
+    //         SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
+    //         SessionManager.Instance.EndGameSession(currentGameSession);
+    //     }
+    // }
 
 
     void Move ()
@@ -200,7 +201,9 @@ public class Snake : MonoBehaviour
 
     private void GameOver()
     {
-        EndCurrentGameSession();
+        DataManager.getSuccessRate(gameData.totalTargets, gameData.gameScore);
+        // EndCurrentGameSession();
+        AppData.StopTrial();
         GameOverCanvas.SetActive(true);
         Time.timeScale = 0;
         GameOverSound.Play();
@@ -208,7 +211,9 @@ public class Snake : MonoBehaviour
     }
     public void exitButton()
     {
-        EndCurrentGameSession();
+        // EndCurrentGameSession();
+        DataManager.getSuccessRate(gameData.totalTargets, gameData.gameScore);
+        if (Time.timeScale == 1) AppData.StopTrial();
         gameData.isGameLogging = false;
         SceneManager.LoadScene("Home");
     }

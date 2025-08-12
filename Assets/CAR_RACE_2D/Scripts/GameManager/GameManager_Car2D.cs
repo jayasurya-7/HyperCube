@@ -5,7 +5,7 @@ using System.Collections;
 using UnityEngine.SceneManagement;
 using System.IO;
 using Random = UnityEngine.Random;
-using NeuroRehabLibrary;
+// using NeuroRehabLibrary;
 
 
 public class GameManager_Car2D : MonoBehaviour {
@@ -77,7 +77,7 @@ public class GameManager_Car2D : MonoBehaviour {
 
     public GameObject Column;
 
-    private GameSession currentGameSession;
+    // private GameSession currentGameSession;
 
     public GameObject[] SpawnPowerGameObjects;
     private GameObject SpawnPowerObject;
@@ -278,7 +278,7 @@ public class GameManager_Car2D : MonoBehaviour {
     {
         //AppData.plutoData.desTorq = 0;
         //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
-
+        AppData.StopTrial();
         endValSet = true;
         if (win == 1)
         {
@@ -516,6 +516,7 @@ public class GameManager_Car2D : MonoBehaviour {
 
     private void spawnColumn()
     {
+        gameData.totalTargets++;
         Vector3 Spawnposition = new Vector3(0, spawnLine.position.y + 1f, 0);
         newColumn = (GameObject)(Instantiate(Column, Spawnposition, Quaternion.identity));
         newColumn.transform.SetParent(spawnLine);
@@ -541,51 +542,6 @@ public class GameManager_Car2D : MonoBehaviour {
         nextlevelCanvas.SetActive(false);
         LevelUpCanvas.SetActive(false);
     }
-
-    void StartNewGameSession()
-    {
-        currentGameSession = new GameSession
-        {
-            GameName = "Highway Racer",
-            Assessment = 0 // Example assessment value, adjust as needed
-        };
-
-        SessionManager.Instance.StartGameSession(currentGameSession);
-        Debug.Log($"Started new game session with session number: {currentGameSession.SessionNumber}");
-
-        
-        SetSessionDetails();
-    }
-
-
-    private void SetSessionDetails()
-    {
-
-        string device = "HYPERCUBE"; // Set the device name
-        string assistMode = "Null"; // Set the assist mode
-        string assistModeParameters = "Null"; // Set the assist mode parameters
-        string deviceSetupLocation = "Null"; // Set the device setup location
-        string gameParameter = "Null";
-        string mech = AppData.selectedMechanism;
-        SessionManager.Instance.SetDevice(device, currentGameSession);
-        SessionManager.Instance.SetAssistMode(assistMode, assistModeParameters, currentGameSession);
-        SessionManager.Instance.SetDeviceSetupLocation(deviceSetupLocation, currentGameSession);
-        SessionManager.Instance.SetGameParameter(gameParameter, currentGameSession);
-        SessionManager.Instance.mechanism(mech, currentGameSession);
-
-    }
-
-    void EndCurrentGameSession()
-    {
-        if (currentGameSession != null)
-        {
-            string trialDataFileLocation = AppData.trialDataFileLocationTemp;
-            SessionManager.Instance.SetTrialDataFileLocation(trialDataFileLocation, currentGameSession);
-            SessionManager.Instance.moveTime(gameData.moveTime.ToString("F0"), currentGameSession);
-            SessionManager.Instance.EndGameSession(currentGameSession);
-        }
-    }
-
 
     public void ShowGamePlayMenu()
     {
@@ -655,8 +611,9 @@ public class GameManager_Car2D : MonoBehaviour {
         isGameOver = false;
         //gameScore = 0;
         ResetTime();
-        StartNewGameSession();
-       // SoundManager_Car2D.instance.SetSoundOnOff(false);
+        if(!isGamePaused)AppData.StartNewTrial();
+        // StartNewGameSession();
+        // SoundManager_Car2D.instance.SetSoundOnOff(false);
         //RequestInterstial();
         //DisplayInterstial();
 
@@ -684,11 +641,13 @@ public class GameManager_Car2D : MonoBehaviour {
 
     public void GameRestart()
     {
+        DataManager.getSuccessRate(gameData.totalTargets, gameData.gameScore);
         ButtonSound();
             endValSet = false;
             isGameOver = false;
+        AppData.StopTrial();
         gameData.isGameLogging = false;
-        EndCurrentGameSession();
+        // EndCurrentGameSession();
         gameData.StopLogging();
 
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -729,36 +688,28 @@ public class GameManager_Car2D : MonoBehaviour {
         //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
         //SoundManager_Car2D.instance.SetSoundOnOff(true);
         CleanUpScene();
-        EndCurrentGameSession();
+        AppData.StopTrial();
+        // EndCurrentGameSession();
         endValSet = true;
         isGameOver = true;
         isPlaying = false;
         ShowGameOverMenu();
         Time.timeScale = 0;
-        hyper1.instance.Stop_data_log();
+        // hyper1.instance.Stop_data_log();
         gameData.isGameLogging = false;
 
     }
 
     public void GameQuit()
     {
-        EndCurrentGameSession();
-         ButtonSound();
-        hyper1.instance.Stop_data_log();
-
-    }
-
-    public void GameQuitNow()
-    {
+        // EndCurrentGameSession();
         ButtonSound();
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#elif UNITY_WEBPLAYER
-                Application.OpenURL(gameOverURL);
-#else
-                Application.Quit();
-#endif
+        AppData.StopTrial();
+        // hyper1.instance.Stop_data_log();
+
     }
+
+ 
 
     public void GameNextLevel()
     {
