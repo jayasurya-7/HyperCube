@@ -15,6 +15,8 @@ public class GameGUINavigation : MonoBehaviour {
 	
 	private bool _paused;
     private bool quit;
+    private bool runOnce = false;
+
     private string _errorMsg;
 	//public bool initialWaitOver = false;
 
@@ -44,6 +46,7 @@ public class GameGUINavigation : MonoBehaviour {
 		// StartNewGameSession();
 		gameData.isGameLogging = true;
 		AppData.StartNewTrial();
+		runOnce = false;
 		//hyper.start_data_log();
 	}
 	
@@ -84,7 +87,11 @@ public class GameGUINavigation : MonoBehaviour {
 		
 		StartCoroutine("ShowGameOverScreen");
 		gameData.isGameLogging = false;
+		if (!runOnce)
+		{
 		AppData.StopTrial();
+			runOnce = true;
+		}
     }
 
 	IEnumerator ShowReadyScreen(float seconds)
@@ -209,7 +216,12 @@ public class GameGUINavigation : MonoBehaviour {
 	{
 		SceneManager.LoadScene("menu");
 		Time.timeScale = 1.0f;
-		hyper.Stop_data_log();
+		// if (!runOnce)
+		// {
+		// 	AppData.StopTrial();
+		// 	runOnce = false;
+		// }
+		// hyper.Stop_data_log();
 		// take care of game manager
 		GameManager.DestroySelf();
 	}
@@ -305,7 +317,11 @@ public class GameGUINavigation : MonoBehaviour {
 
 	public void exitButton()
 	{
-		if (Time.timeScale == 1) AppData.StopTrial();
+		if (!runOnce)
+		{
+			AppData.StopTrial();
+			runOnce = false;
+		}
 		gameData.isGameLogging = false;
 		SceneManager.LoadScene("Home");
 		

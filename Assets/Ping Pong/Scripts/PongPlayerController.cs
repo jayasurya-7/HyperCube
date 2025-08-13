@@ -100,52 +100,18 @@ public class PongPlayerController : MonoBehaviour {
 
       //  Debug.Log(Angle2ScreenTripodGrasp(Mathf.Round((MovingAveragePingPong(JediSerialPayload.btwDistance))*10.0f)*0.1f));
     }
-    public static float Angle2Screen(float angle)
-    {
 
-    //    //return Mathf.Clamp(-   +(angle -AppData.pROM()[0]) * (2 * playSize) / (AppData.pROM()[1] - AppData.pROM()[0]), bottomBound, topBound);
-    //130 and -120 degrees.
-            return Mathf.Clamp((0.036f * angle - 0.18f), bottomBound, topBound);
-
-
-    }
-
-    public float Angle2ScreenTripodGrasp(float angle)
+    public float Angle2Screen(float angle)
     {
         //   float DistMin = PlayerPrefs.GetFloat("Dist Min");
         // float DistMax = PlayerPrefs.GetFloat("Dist Max");
 
-        float DistMin = AppData.graspMin;
-        float DistMax=AppData.graspMax;
+        float DistMin = AppData.selectedMech.CurrentArom[0];
+        float DistMax = AppData.selectedMech.CurrentArom[1];
         return (-4.5f + (angle - DistMin) * (playSize) / (DistMax - DistMin));
         //return (-17.38f + (angle) * (playSize) / (DistMax - DistMin));
     }
 
-    public float Angle2Screenknob(float angle) { 
-    //{   float AngMin = PlayerPrefs.GetFloat("Knob Ang Min");
-    //    float AngMax = PlayerPrefs.GetFloat("Knob Ang Max");
-     float AngMin = AppData.grossKnobMin;
-    float AngMax = AppData.grossKnobMax;
-        return (-4.5f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
-    }
-
-    public float Angle2ScreenknobFine(float angle)
-    {
-    //    float AngMin = PlayerPrefs.GetFloat("Knob Fine Ang Min");
-      //  float AngMax = PlayerPrefs.GetFloat("Knob Fine Ang Max");
-        float AngMin = AppData.fineKnobMin;
-        float AngMax = AppData .fineKnobMax;
-        return (-4.5f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
-    }
-
-    public float Angle2ScreenknobKey(float angle)
-    {
-        //float AngMin = PlayerPrefs.GetFloat("Knob Key Ang Min");
-        //float AngMax = PlayerPrefs.GetFloat("Knob Key Ang Max");
-        float AngMin = AppData.keyKnobMin;
-        float AngMax = AppData.keyKnobMax;
-      return (-4.5f + (angle - AngMin) * (playSize) / (AngMax - AngMin));
-    }
 
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -231,7 +197,7 @@ public class PongPlayerController : MonoBehaviour {
             //{
             //    transform.position = new Vector2(this.transform.position.x, bottomBound);
             //}
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenTripodGrasp(AppData.avg));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(AppData.avg));
             if (this.transform.position.y > topBound)
             {
                 transform.position = new Vector2(this.transform.position.x, topBound);
@@ -245,7 +211,7 @@ public class PongPlayerController : MonoBehaviour {
         }
         else if (PcMech == 5)
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2Screenknob(JediSerialPayload.angle_2));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_2));
             if (this.transform.position.y > topBound)
             {
                 transform.position = new Vector2(this.transform.position.x, topBound);
@@ -257,7 +223,7 @@ public class PongPlayerController : MonoBehaviour {
         }
         else if (PcMech == 6 )
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenknobFine(JediSerialPayload.angle_4));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_4));
             if (this.transform.position.y > topBound)
             {
                 transform.position = new Vector2(this.transform.position.x, topBound);
@@ -269,7 +235,7 @@ public class PongPlayerController : MonoBehaviour {
         }
         else
         {
-            transform.position = new Vector2(this.transform.position.x, Angle2ScreenknobKey(JediSerialPayload.angle_3));
+            transform.position = new Vector2(this.transform.position.x, Angle2Screen(JediSerialPayload.angle_3));
             if (this.transform.position.y > topBound)
             {
                 transform.position = new Vector2(this.transform.position.x, topBound);

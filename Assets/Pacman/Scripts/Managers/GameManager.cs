@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour {
 	private float _timeToCalm;
 
     public float SpeedPerLevel;
+    private int highScore = 5;
     
     //-------------------------------------------------------------------
     // singleton implementation
@@ -64,9 +65,10 @@ public class GameManager : MonoBehaviour {
         AssignGhosts();
     }
 
-	void Start () 
-	{
-		gameState = GameState.Init;
+    void Start()
+    {
+        gameState = GameState.Init;
+        // AppData.StartNewTrial();
 	}
 
     void OnLevelWasLoaded()

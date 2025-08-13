@@ -38,6 +38,7 @@ public class FlappyGameControl : MonoBehaviour
     public GameObject Canvas;
 
     public BirdControl bc;
+    private bool runOnce = false;
     // private GameSession currentGameSession;
     void Awake()
     {
@@ -77,7 +78,6 @@ public class FlappyGameControl : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        UpdateGameDurationUI();
         if (Time.timeScale > 0 && !gameOver)
         {
             float currentTime = Time.unscaledTime;
@@ -128,11 +128,7 @@ public class FlappyGameControl : MonoBehaviour
     }
 
   
-    void UpdateGameDurationUI()
-    {
-        timerObject.specifiedValue = Mathf.Clamp(100 * (90 - gameduration) / 90f, 0, 100); ;
 
-    }
 
     //shows objects with ShowOnPause tag
     public void showPaused()
@@ -157,10 +153,16 @@ public class FlappyGameControl : MonoBehaviour
     {
          if (endValSet) return;  // Skip if already processed
     endValSet = true;
-			DataManager.getSuccessRate(gameData.totalTargets, gameData.playerScore);
+			
 
         gameData.moveTime = gameMoveTime;
         // AppData.StopTrial();
+        if (!runOnce)
+        {
+            DataManager.getSuccessRate(gameData.totalTargets, gameData.gameScore);
+            AppData.StopTrial();
+            runOnce = true;
+        }
 
         //AppData.plutoData.desTorq = 0;
         //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
@@ -333,6 +335,8 @@ public class FlappyGameControl : MonoBehaviour
         {
             Time.timeScale = 1;
             gameData.isGameLogging = true;
+            runOnce = false;
+            AppData.StartNewTrial();
             hidePaused();
 
         }
@@ -340,7 +344,7 @@ public class FlappyGameControl : MonoBehaviour
 
     public void ShowGameMenu()
     {
-        AppData.StopTrial();
+        // AppData.StopTrial();
         gameData.isGameLogging = false;
         menuCanvas.SetActive(true);
         Canvas.SetActive(false);
@@ -353,6 +357,7 @@ public class FlappyGameControl : MonoBehaviour
         menuCanvas.SetActive(false);
         Time.timeScale = 1;
         gameData.isGameLogging = true;
+        runOnce = false;
         AppData.StartNewTrial();
         // StartNewGameSession();
     }

@@ -25,6 +25,7 @@ public class GameManager_Car2D : MonoBehaviour {
     int lastHighGameScore = 0;
 	int lastGameScore = 0;
 	int bonusGameCount = 0;
+    private bool runOnce = false;
 
 
     //public float spawnTime=30f;
@@ -109,6 +110,7 @@ public class GameManager_Car2D : MonoBehaviour {
 
     private float gameMoveTime = 0f;
     private float lastTimestamp = 0f;
+    private int highScore = 10;
 
     public Camera cam;
     void Awake() { 
@@ -278,7 +280,13 @@ public class GameManager_Car2D : MonoBehaviour {
     {
         //AppData.plutoData.desTorq = 0;
         //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
+        DataManager.getSuccessRate(highScore, gameData.gameScore);
+        
+        if (!runOnce)
+        {
         AppData.StopTrial();
+            runOnce = true;
+        }
         endValSet = true;
         if (win == 1)
         {
@@ -612,6 +620,7 @@ public class GameManager_Car2D : MonoBehaviour {
         //gameScore = 0;
         ResetTime();
         if(!isGamePaused)AppData.StartNewTrial();
+        runOnce = false;
         // StartNewGameSession();
         // SoundManager_Car2D.instance.SetSoundOnOff(false);
         //RequestInterstial();
@@ -641,17 +650,22 @@ public class GameManager_Car2D : MonoBehaviour {
 
     public void GameRestart()
     {
-        DataManager.getSuccessRate(gameData.totalTargets, gameData.gameScore);
+        DataManager.getSuccessRate(highScore, gameData.gameScore);
         ButtonSound();
             endValSet = false;
             isGameOver = false;
-        AppData.StopTrial();
+        if (!runOnce)
+        {
+
+            AppData.StopTrial();
+            runOnce = true;
+            }
         gameData.isGameLogging = false;
         // EndCurrentGameSession();
         gameData.StopLogging();
 
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-            GameStart();
+          //  GameStart();
        
 
         // GameStart();
@@ -688,9 +702,13 @@ public class GameManager_Car2D : MonoBehaviour {
         //SendToRobot.ControlParam(AppData.plutoData.mechs[AppData.plutoData.mechIndex], ControlType.TORQUE, true, false);
         //SoundManager_Car2D.instance.SetSoundOnOff(true);
         CleanUpScene();
-        AppData.StopTrial();
+        if (!runOnce)
+        {
+            AppData.StopTrial();
+            runOnce = false;
+        }
         // EndCurrentGameSession();
-        endValSet = true;
+            endValSet = true;
         isGameOver = true;
         isPlaying = false;
         ShowGameOverMenu();
@@ -704,7 +722,7 @@ public class GameManager_Car2D : MonoBehaviour {
     {
         // EndCurrentGameSession();
         ButtonSound();
-        AppData.StopTrial();
+        // AppData.StopTrial();
         // hyper1.instance.Stop_data_log();
 
     }

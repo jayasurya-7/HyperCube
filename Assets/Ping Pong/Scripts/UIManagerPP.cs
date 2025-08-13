@@ -20,13 +20,15 @@ public class UIManagerPP : MonoBehaviour
 	// Use this for initialization
 
 	private float lastTimestamp = 0f, gameMoveTime =0f;
+	private bool runOnce1 = false, runOnce2 = false;
 
     // private GameSession currentGameSession;
 
 
 
-    void Start()
+	void Start()
 	{
+		runOnce1 = runOnce2 = false;
 		pauseObjects = GameObject.FindGameObjectsWithTag("ShowOnPause");
 		finishObjects = GameObject.FindGameObjectsWithTag("ShowOnFinish");
 		hideFinished();
@@ -151,6 +153,11 @@ public class UIManagerPP : MonoBehaviour
 			showFinished();
 			gameData.moveTime = gameMoveTime;
 			DataManager.getSuccessRate(gameData.enemyScore, gameData.playerScore);
+			if (!runOnce2)
+			{
+				AppData.StopTrial();
+				runOnce2 = true;
+			}
         	// DataManager.writeUD();
 			// EndCurrentGameSession();
 			gameData.isGameLogging = false;
@@ -174,6 +181,11 @@ public class UIManagerPP : MonoBehaviour
 			{
 				Time.timeScale = 1;
 				hidePaused();
+				if (!runOnce1)
+				{
+					AppData.StartNewTrial();
+					runOnce1 = true;
+				}
                 gameData.isGameLogging = true;
 
                 //hideDropdown();
@@ -208,6 +220,11 @@ public class UIManagerPP : MonoBehaviour
 	{
 		//Application.LoadLevel(sceneName);
 		// EndCurrentGameSession();
+		if (!runOnce2)
+		{
+			AppData.StopTrial();
+			runOnce2 = true;
+		}
 		gameData.StopLogging();
 		SceneManager.LoadScene(sceneName);
 	}

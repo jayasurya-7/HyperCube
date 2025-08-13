@@ -212,11 +212,12 @@ public class ButtonClick : MonoBehaviour
     {
         UDCanvas.SetActive(true);
         AppData.scrData = new screeningData();
+        
         for (int i = 0; i < AppData.scrData.mechanismsUD.Length; i++)
         {
             string mech = AppData.scrData.mechanismsUD[i];
-            mechanismImages[i].sprite = 
-                (AppData.scrData.MASR[mech] == 1) ? rightIcon : wrongIcon;
+            mechanismImages[i].sprite =
+                (AppData.scrData.MASR[mech] >= 0.5) ? rightIcon : wrongIcon;
         }
        
 
@@ -226,6 +227,10 @@ public class ButtonClick : MonoBehaviour
         UDCanvas.SetActive(false);
     }
 
+    public void returnToHome()
+    {
+    
+    }
 
     public void HandGripGamesLoad()
     {

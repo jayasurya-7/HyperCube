@@ -3420,7 +3420,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 406247528}
         m_TargetAssemblyTypeName: UImanager, Assembly-CSharp
-        m_MethodName: ReturnToHome
+        m_MethodName: Home
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

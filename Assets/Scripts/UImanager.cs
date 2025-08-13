@@ -763,41 +763,13 @@ public class UImanager : MonoBehaviour
 
     public void ReturnToHome()
     {
-
-        // handleAngleMin = (AppData.handleAngleMin == 0) ? AppData.rom.handleMin : AppData.handleAngleMin;
-        // handleAngleMax = (AppData.handleAngleMax == 0) ? AppData.rom.handleMax : AppData.handleAngleMax;
-        // handleGripForce = (AppData.handleGripForce < 0.7) ? AppData.rom.gripForce : AppData.handleGripForce;
-        // grossKnobMin = (AppData.grossKnobMin >=AppData.rom.grossKnobMin) ? AppData.rom.grossKnobMin : AppData.grossKnobMin;
-        // grossKnobMax = (AppData.grossKnobMax <= AppData.rom.grossKnobMax) ? AppData.rom.grossKnobMax : AppData.grossKnobMax;
-        // fineKnobMax = (AppData.fineKnobMax <= AppData.rom.fineKnobMax) ? AppData.rom.fineKnobMax : AppData.fineKnobMax;
-        // fineKnobMin = (AppData.fineKnobMin >= AppData.rom.fineKnobMin) ? AppData.rom.fineKnobMin : AppData.fineKnobMin;
-        // keyKnobMin = (AppData.keyKnobMin >= AppData.rom.keyKnobMin) ? AppData.rom.keyKnobMin : AppData.keyKnobMin;
-        // keyKnobMax = (AppData.keyKnobMax <= AppData.rom.keyKnobMax) ? AppData.rom.keyKnobMax : AppData.keyKnobMax;
-        // graspMax =  AppData.graspMax;
-        // graspMin =  AppData.graspMin;
-
-        // string dir = Path.Combine(AppData.idPath, "rom.csv");
-        // if (!File.Exists(dir))
-        // {
-        //     using (var writer = new StreamWriter(dir, false, Encoding.UTF8))
-        //     {
-        //         writer.WriteLine("datetime,handleMin,handleMax,gripForce,grossKnobMin,grossKnobMax,fineKnobMin,fineKnobMax,keyKnobMin,KeyKnobMax,tripodMin,tripodMax");
-        //     }
-        // }
-        // ROM values = new ROM(handleAngleMin, handleAngleMax, handleGripForce,grossKnobMin,grossKnobMax,fineKnobMin,fineKnobMax,keyKnobMin,
-        //     keyKnobMax,graspMin,graspMax,true);
-        // Debug.Log($"before handle :{AppData.rom.handleMax}, handle  :{AppData.rom.handleMin}, grip :{AppData.rom.gripForce},gross :{AppData.rom.grossKnobMax},gross min:{AppData.rom.grossKnobMin}, fine max:" +
-        //    $"{AppData.rom.fineKnobMax}, fine min :{AppData.rom.fineKnobMin}," +
-        //    $",key max : {AppData.rom.keyKnobMax},key Min :{AppData.rom.keyKnobMin}, grasp max :{AppData.rom.tripodMax},grasp Min :{AppData.rom.tripodMin}");
-        // //End the sessionfile, not sure whether it will be working or not
-        // //EndCurrentGameSession();
-
-        // Debug.Log($"after handle max:{handleAngleMax}, handle  :{handleAngleMin}, grip :{handleGripForce},gross max :{grossKnobMax},gross min:{grossKnobMin}, fine max:" +
-        //    $"{fineKnobMax}, fine min :{fineKnobMin}," +
-        //    $",key max : {keyKnobMax},key Min :{keyKnobMin}, grasp max :{graspMax},grasp Min :{graspMin}");
         SceneManager.LoadScene(homeScene);
         AppData.selectedMech.SaveAssessmentData();
         
+    }
+    public void Home()
+    {
+        SceneManager.LoadScene(homeScene);
     }
 
     public void BackToBaseCanvas()

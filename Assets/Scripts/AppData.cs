@@ -830,7 +830,7 @@ static class AppData
         rawDataString.AppendLine($":Game: {selectedGame}");
         rawDataString.AppendLine($":TrialStartTime: {trialStartTime:yyyy-MM-ddTHH:mm:ss}");
         rawDataString.AppendLine($":TrialNumberDay: {selectedMech.trialNumberDay}");
-        rawDataString.AppendLine($":AROM: [{selectedMech.CurrentArom[0]:F3},{selectedMech.CurrentArom[1]:F3}]");
+        if((AppData.selectedMechanism != JediSerialPayload.MECHANISMS[6]) && AppData.selectedMechanism != JediSerialPayload.MECHANISMS[7])rawDataString.AppendLine($":AROM: [{selectedMech.CurrentArom[0]:F3},{selectedMech.CurrentArom[1]:F3}]");
         rawDataString.AppendLine(string.Join(",", DataManager.RAWFILEHEADER));
 
         // Attach the event handler for data logging.
@@ -888,51 +888,55 @@ static class AppData
         }
 
     }
-
-
-
-
-
-
-
-
-
-
 }
 
 public class screeningData
 {
     public DataTable dtableUtilityData;
     public string[] mechanismsUD = new string[] { "HGF", "GKNOB", "FKNOB", "KKNOB", "TGRASP", "PGRASP","BUTTONS" };
-    public Dictionary<string, float> MASR;
+    public Dictionary<string, float> MASR = new Dictionary<string, float>();
+
     public string mech;
     public screeningData()
     {
-        for (int i = 0; i < mechanismsUD.Length; i++)
-        {
-            string mech = mechanismsUD[i];
-            string usabilityCSVPath = Path.Combine(AppData.usuablitySDP, $"{mech}-usabilityData.csv");
-            dtableUtilityData = DataManager.loadCSV(usabilityCSVPath);
-            List<float> Result = new List<float>();
-
-            foreach (DataRow row in dtableUtilityData.Rows)
+            for (int i = 0; i < mechanismsUD.Length; i++)
             {
-                if (int.TryParse(row["Result"].ToString(), out int res))
+                string mech = mechanismsUD[i];
+                string usabilityCSVPath = Path.Combine(AppData.usuablitySDP, $"{mech}-usabilityData.csv");
+
+                if (File.Exists(usabilityCSVPath))
                 {
-                    Result.Add(res);
+                    dtableUtilityData = DataManager.loadCSV(usabilityCSVPath);
+                    List<float> Result = new List<float>();
+
+                    foreach (DataRow row in dtableUtilityData.Rows)
+                    {
+                        if (float.TryParse(row["AvgSR"].ToString(), out float res))
+                        {
+                            Debug.Log(res);
+                            Result.Add(res);
+                        }
+                    }
+
+                    if (Result.Count >= 5)
+                    {
+                        MASR.Add(mech, Result[4]);
+                    }
+                    else
+                    {
+                        // File exists but doesn’t have 5 valid entries
+                        MASR.Add(mech, 0f);
+                        Debug.Log($"{mech}: file exists but not enough data → stored 0");
+                    }
+                }
+                else
+                {
+                    // File does not exist at all
+                    MASR.Add(mech, 0f);
+                    Debug.Log($"{mech}: file not found → stored 0");
                 }
             }
-            if (Result.Count >= 5)
-            {
 
-                MASR.Add(AppData.selectedMechanism, Result[4]);
-            }
-            else
-            {
-                MASR.Add(AppData.selectedMechanism, 0f);
-
-            }
-        }
     }
 }
 

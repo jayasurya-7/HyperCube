@@ -26,7 +26,8 @@ public class PlayerController : MonoBehaviour
     private GameManager GM;
     private ScoreManager SM;
 
-    private bool _deadPlaying = false;
+    private bool _deadPlaying = false, runOnce = false;
+
 
     private float lastTimestamp = 0f, gameMoveTime = 0f;
 
@@ -83,11 +84,16 @@ public class PlayerController : MonoBehaviour
         if (GameManager.lives <= 0)
         {
             gameData.isGameLogging = false;
+            if (!runOnce)
+            {
+                // AppData.StopTrial();
+                runOnce = true;
+            }
             //Debug.Log("Treshold for High Score: " + SM.LowestHigh());
             //if (GameManager.score >= SM.LowestHigh())
             //    GUINav.getScoresMenu();
             //else
-                GUINav.H_ShowGameOverScreen();
+            GUINav.H_ShowGameOverScreen();
         }
 
         else
