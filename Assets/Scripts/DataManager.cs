@@ -45,13 +45,13 @@ public static class DataManager
     public static string FixPath(string path) => path.Replace("\\", "/");
     public static void setROM(float angMin, float angMax)
     {
-        ROM = $"{angMin}/{angMax}";
+        ROM = $"{angMin} | {angMax}";
         Debug.Log($" ROM is {ROM}");
 
     }
      public static void setROM(float angMin, float angMax,float gripForce)
     {
-        ROM = $"{angMin} : {angMax} : {gripForce}";
+        ROM = $"{angMin} | {angMax} | f - {gripForce}";
         Debug.Log($" ROM is {ROM}");
 
     }

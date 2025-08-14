@@ -188,7 +188,7 @@ public class ROM
                     datetime = values[0].Trim();
                     aromMin = float.Parse(values[1].Trim());
                     aromMax = float.Parse(values[2].Trim());
-                    gripForce = float.Parse(values[2].Trim());
+                    gripForce = float.Parse(values[3].Trim());
 
                 }
                 else
@@ -731,6 +731,7 @@ static class AppData
         trialStartTime = DateTime.Now;
         trialStopTime = null;
         selectedMech.NextTrail();
+        gameData.moveTime = 0;
         // Set the trial data files.
         StartRawAndAanExecDataLogging();
 
@@ -770,6 +771,8 @@ static class AppData
         WriteTrialDataToRawDataFile();
         JediSerialPayload.OnNewCubeData -= OnNewCubeDataDataLogging;
         trialRawDataFile = null;
+
+        gameData.moveTime = 0;
     }
 
     private static void WriteTrialToSessionsFile()
@@ -988,7 +991,7 @@ public class HyperCubeMechanism
     }
 
     public float[] CurrentArom => currRom == null ? null : new float[] { currRom.aromMin, currRom.aromMax };
-    public float[] CurrentAromHGP => currRom == null ? null : new float[] { currRom.aromMin, currRom.aromMax, currRom.gripForce };
+    public float[] CurrentAromHGF => currRom == null ? null : new float[] { currRom.aromMin, currRom.aromMax, currRom.gripForce };
 
 
 

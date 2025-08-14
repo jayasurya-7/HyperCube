@@ -45,8 +45,8 @@ public class PlayerControllerDefault : MonoBehaviour {
 
     void Update()
     {
-        bool isFiring = (Input.GetKeyDown(KeyCode.F)) || (JediSerialPayload.totalForce >= AppData.handleGripForce);
-
+        bool isFiring = (Input.GetKeyDown(KeyCode.F)) || (JediSerialPayload.totalForce >= (AppData.selectedMech.CurrentAromHGF[2] * 0.1f));
+        Debug.Log($"AppData.selectedMech.CurrentAromHGF[0]: {AppData.selectedMech.CurrentAromHGF[0]} , AppData.selectedMech.CurrentAromHGF[1]: {AppData.selectedMech.CurrentAromHGF[1]} , AppData.selectedMech.CurrentAromHGF[2]: {AppData.selectedMech.CurrentAromHGF[2]}");
         if (isFiring && Time.time > nextFire && currentBullets > 0)
         {
             nextFire = Time.time + fireRate;
@@ -110,7 +110,7 @@ public class PlayerControllerDefault : MonoBehaviour {
     public void PlayerControllerInput()
     {
         //rb.position = new Vector2(Angle2Screen(hyper1.instance.ang1), this.transform.position.y);
-        rb.position = new Vector3 (MovingAverage(Angle2Screen(AppData.angle_1)), this.transform.position.y, Mathf.Clamp(rb.position.z, boundary.zMin, boundary.zMax));
+        rb.position = new Vector3 (MovingAverage(Angle2Screen(JediSerialPayload.angle_1)), this.transform.position.y, Mathf.Clamp(rb.position.z, boundary.zMin, boundary.zMax));
         //rb.velocity = speed; //movement * speed;
         rb.rotation = Quaternion.Euler(0.0f, 0.0f, rb.velocity.x * -tilt);
        // Debug.Log(Angle2Screen(hyper1.instance.ang1));
@@ -143,8 +143,8 @@ public class PlayerControllerDefault : MonoBehaviour {
     {
         //float AngMin = PlayerPrefs.GetFloat("Handle Ang Min");
         //float AngMax = PlayerPrefs.GetFloat("Handle Ang Max");
-        float AngMin = AppData.handleAngleMin;
-        float AngMax = AppData.handleAngleMax;
+        float AngMin = AppData.selectedMech.CurrentAromHGF[0];
+        float AngMax = AppData.selectedMech.CurrentAromHGF[1];
         return Mathf.Clamp(-15f + ((angle - AngMin) * (playSize) / (AngMax - AngMin)), bottombound, topbound);
     }
 

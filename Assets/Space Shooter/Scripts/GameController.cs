@@ -34,13 +34,14 @@ public class GameController : MonoBehaviour
     // private GameSession currentGameSession;
     private float lastTimestamp = 0f, gameMoveTime = 0f;
 	private int highScore = 1000;
+	private bool runOnce = false;
 
     float countDownTimer;
 	void Start()
 	{
 		spawnWait = PlayerPrefs.GetFloat("SpawnWait");
 		//ShowGameMenu();
-		hyper.start_data_log();
+		
 		//();
 		score = 0;
 		UpdateScore();
@@ -48,6 +49,7 @@ public class GameController : MonoBehaviour
 		gameOver = false;
 		gameOverText.text = "";
 		Paused = false;
+		gameMoveTime = 0f;
 
 		restart = false;
 		restartText.text = "";
@@ -73,6 +75,7 @@ public class GameController : MonoBehaviour
         //AppData.offset = float.Parse(JediSerialPayload.data[2].ToString());
         gameOver = false;
 		gameOverText.text = "";
+		gameMoveTime = 0f;
 
 		restart = false;
 		restartText.text = "";
@@ -104,7 +107,11 @@ public class GameController : MonoBehaviour
 			gameData.isGameLogging = false;
             restart = true;
 			DataManager.getSuccessRate(highScore, gameData.gameScore);
+			if (!runOnce)
+			{
 			AppData.StopTrial();
+				runOnce = true;
+			}
 			restartText.text = "Press 'R' to Restart";
 			//h.Stop_data_log();
 			GameOverCanvas.SetActive(true);
@@ -184,7 +191,7 @@ public class GameController : MonoBehaviour
 		// EndCurrentGameSession();
 		Debug.Log(gameOver);
 		gameOverText.text = "GAME OVER";
-		hyper.Stop_data_log();
+		
 		//GameOverCanvas.SetActive(true);
 	}
 
@@ -224,7 +231,11 @@ public class GameController : MonoBehaviour
 		//SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 		Time.timeScale = 1;
 		gameData.isGameLogging = false;
-		AppData.StopTrial();
+		if (!runOnce)
+		{
+			AppData.StopTrial();
+			runOnce = true;
+		}
 		// EndCurrentGameSession();
 		gameData.StopLogging();
 

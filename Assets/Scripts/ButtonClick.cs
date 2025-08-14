@@ -240,7 +240,7 @@ public class ButtonClick : MonoBehaviour
         AppData.selectedMech = new HyperCubeMechanism(AppData.selectedMechanism, AppData.currentSessionNumber);
 
         AppData.setUsabilityPath(AppData.selectedMechanism);
-        DataManager.setROM(AppData.selectedMech.CurrentArom[0], AppData.selectedMech.CurrentArom[1], AppData.selectedMech.CurrentArom[2]);
+        DataManager.setROM(AppData.selectedMech.CurrentAromHGF[0], AppData.selectedMech.CurrentAromHGF[1], AppData.selectedMech.CurrentAromHGF[2]);
 
         PlayerPrefs.SetInt("Control Method", 1);
         PlayerPrefs.SetString("Mechanism", "Hand Grip");
@@ -249,8 +249,8 @@ public class ButtonClick : MonoBehaviour
     {
         Canvas.SetActive(false);
         HandGripCanvas.SetActive(true);
-        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
-        AppData.setUsabilityPath(AppData.selectedMechanism);
+        // AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+        // AppData.setUsabilityPath(AppData.selectedMechanism);
         
         // DataManager.setROM(0f, AppData.handleGripForce);
 

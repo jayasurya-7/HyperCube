@@ -50,10 +50,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Settings.unity
     guid: f69e8cb3784df3040a653729bb41daf2
-  - enabled: 1
+  - enabled: 0
     path: Assets/flappy/Scenes/GamePlayScene.unity
     guid: b98bb2b18e2923d428683a89477ca212
-  - enabled: 1
+  - enabled: 0
     path: Assets/flappy/Scenes/MainMenu.unity
     guid: 060b54dfca7ffb54eac4044e410ab15a
   - enabled: 1

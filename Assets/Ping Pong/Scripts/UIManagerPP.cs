@@ -22,7 +22,7 @@ public class UIManagerPP : MonoBehaviour
 	private float lastTimestamp = 0f, gameMoveTime =0f;
 	private bool runOnce1 = false, runOnce2 = false;
 
-    // private GameSession currentGameSession;
+	// private GameSession currentGameSession;
 
 
 
@@ -32,14 +32,15 @@ public class UIManagerPP : MonoBehaviour
 		pauseObjects = GameObject.FindGameObjectsWithTag("ShowOnPause");
 		finishObjects = GameObject.FindGameObjectsWithTag("ShowOnFinish");
 		hideFinished();
+		gameMoveTime = 0f;
         //vdc.customPath = false;
-        //vdc.customPathFolder = "";
-        //vdc.filePath = AppData.GameVideoLog(AppData.subjHospNum, AppData.plutoData.mechs[AppData.plutoData.mechIndex], AppData.game, AppData.regime);
-        ////   Debug.Log(vdc.filePath);
-        //vdc.StartCapture();
-        // StartNewGameSession();
+		//vdc.customPathFolder = "";
+		//vdc.filePath = AppData.GameVideoLog(AppData.subjHospNum, AppData.plutoData.mechs[AppData.plutoData.mechIndex], AppData.game, AppData.regime);
+		////   Debug.Log(vdc.filePath);
+		//vdc.StartCapture();
+		// StartNewGameSession();
 
-    }
+	}
 
 
 
@@ -152,6 +153,7 @@ public class UIManagerPP : MonoBehaviour
 			//vdc.StopCapture();
 			showFinished();
 			gameData.moveTime = gameMoveTime;
+			gameMoveTime = 0f;
 			DataManager.getSuccessRate(gameData.enemyScore, gameData.playerScore);
 			if (!runOnce2)
 			{
