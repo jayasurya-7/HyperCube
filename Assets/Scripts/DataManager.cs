@@ -26,7 +26,7 @@ public static class DataManager
     };
 //usability data file header
     public static string[] UDFILEHEADER =  new string[] { "Game", "Rom", "SuccessRate", "Score", "AvgSR", "Result" };
-    public static string[] RAWFILEHEADER = new string[] { "TIME","F1","F2","ang1","ang2","ang3","ang4","dist1","dist2","B1","B2","B3","B4","B5","B6","B7" };
+    public static string[] RAWFILEHEADER = new string[] { "Time","F1","F2","Ang1","Ang2","Ang3","Ang4","Dist1","Dist2","B1","B2","B3","B4","B5","B6","B7" };
     
     public static DataTable usabilityData;
     public static DataTable dTableSession;
@@ -42,6 +42,11 @@ public static class DataManager
     int trialNo,
     string game,
     string mechanism) => FixPath(Path.Combine(AppData.rawData, $"raw-sess{sessNo:D2}-trial{trialNo:D3}-{game}-{mechanism}.csv"));
+    public static string GetTrialGameDataFileName(
+    int sessNo,
+    int trialNo,
+    string game,
+    string mechanism) => FixPath(Path.Combine(AppData.gameDataPath, $"game-sess{sessNo:D2}-trial{trialNo:D3}-{game}-{mechanism}.csv"));
     public static string FixPath(string path) => path.Replace("\\", "/");
     public static void setROM(float angMin, float angMax)
     {
@@ -160,7 +165,7 @@ public static class DataManager
     {
         using (var wr = new StreamWriter(AppData.usuablityDataCSVPath, true, Encoding.UTF8))
         {
-            string[] values = new string[] { $"{AppData.selectedGame}", $"{ROM}", $"{successRate}", $"{score}", $"{avgSR}", $"{result}" };
+            string[] values = new string[] { $"{AppData.selectedGame}", $"{ROM}", $"{successRate}", $"{gameData.playerScore}", $"{avgSR}", $"{result}" };
             wr.WriteLine(String.Join(",", values));
             Debug.Log("Finished Logging");
         }

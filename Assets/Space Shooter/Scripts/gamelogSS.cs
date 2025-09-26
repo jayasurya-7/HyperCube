@@ -41,9 +41,14 @@ public class gamelogSS : MonoBehaviour
     private void CreateLogFile()
     {
 
-        string dir = AppData.gameDataPath;
+        // string dir = AppData.gameDataPath;
 
-        fileName = Path.Combine(dir, $"{AppData.selectedGame}_{dateTime}.csv");
+        // fileName = Path.Combine(dir, $"{AppData.selectedGame}_{dateTime}.csv");
+        fileName = DataManager.GetTrialGameDataFileName(
+            AppData.currentSessionNumber,
+            AppData.selectedMech.trialNumberDay,
+            AppData.selectedGame,
+            AppData.selectedMechanism);
         AppData.trialDataFileLocationTemp = fileName;
 
         File.Create(fileName).Dispose();

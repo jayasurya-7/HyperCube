@@ -686,12 +686,16 @@ static class AppData
     public static DateTime? trialStopTime { get; set; }
     public static DateTime startTime { get; set; }
     public static HyperCubeMechanism selectedMech { get; set; }
-    public static screeningData scrData{ get; set; }
+    public static screeningData scrData { get; set; }
     public static float successRate { get; set; }
 
-    public static string trialRawDataFile;
+    public static string trialRawDataFile, trialGameDataFile;
     private static StringBuilder rawDataString = null;
+    private static StringBuilder gameDataString = null;
+
     private static readonly object rawDataLock = new object();
+    private static readonly object gameDataLock = new object();
+
     // public static int currentSessionNumber;
 
 
@@ -824,7 +828,11 @@ static class AppData
             selectedMech.trialNumberDay,
             AppData.selectedGame,
             AppData.selectedMechanism);
-
+        trialGameDataFile = DataManager.GetTrialGameDataFileName(
+            currentSessionNumber,
+            selectedMech.trialNumberDay,
+            AppData.selectedGame,
+            AppData.selectedMechanism);
         // Initialize the string builders.
         rawDataString = new StringBuilder();
         // Write pre-header and header information
@@ -833,8 +841,29 @@ static class AppData
         rawDataString.AppendLine($":Game: {selectedGame}");
         rawDataString.AppendLine($":TrialStartTime: {trialStartTime:yyyy-MM-ddTHH:mm:ss}");
         rawDataString.AppendLine($":TrialNumberDay: {selectedMech.trialNumberDay}");
-        if((AppData.selectedMechanism != JediSerialPayload.MECHANISMS[6]) && AppData.selectedMechanism != JediSerialPayload.MECHANISMS[7])rawDataString.AppendLine($":AROM: [{selectedMech.CurrentArom[0]:F3},{selectedMech.CurrentArom[1]:F3}]");
+        if ((AppData.selectedMechanism != JediSerialPayload.MECHANISMS[6]) && AppData.selectedMechanism != JediSerialPayload.MECHANISMS[7]) rawDataString.AppendLine($":AROM: [{selectedMech.CurrentArom[0]:F3},{selectedMech.CurrentArom[1]:F3}]");
         rawDataString.AppendLine(string.Join(",", DataManager.RAWFILEHEADER));
+
+        // Attach the event handler for data logging.
+        JediSerialPayload.OnNewCubeData += OnNewCubeDataDataLogging;
+    }
+    public static void StartGameDataLogging()
+    {
+        trialGameDataFile = DataManager.GetTrialGameDataFileName(
+            currentSessionNumber,
+            selectedMech.trialNumberDay,
+            AppData.selectedGame,
+            AppData.selectedMechanism);
+        // Initialize the string builders.
+        gameDataString = new StringBuilder();
+        // Write pre-header and header information
+        gameDataString.AppendLine($":Device: HyperCube");
+        gameDataString.AppendLine($":Mechanism: {AppData.selectedMechanism}");
+        gameDataString.AppendLine($":Game: {selectedGame}");
+        gameDataString.AppendLine($":TrialStartTime: {trialStartTime:yyyy-MM-ddTHH:mm:ss}");
+        gameDataString.AppendLine($":TrialNumberDay: {selectedMech.trialNumberDay}");
+        if ((AppData.selectedMechanism != JediSerialPayload.MECHANISMS[6]) && AppData.selectedMechanism != JediSerialPayload.MECHANISMS[7]) rawDataString.AppendLine($":AROM: [{selectedMech.CurrentArom[0]:F3},{selectedMech.CurrentArom[1]:F3}]");
+        gameDataString.AppendLine(string.Join(",", DataManager.RAWFILEHEADER));
 
         // Attach the event handler for data logging.
         JediSerialPayload.OnNewCubeData += OnNewCubeDataDataLogging;
@@ -883,6 +912,23 @@ static class AppData
         lock (rawDataLock)  // locking
         {
             using (StreamWriter sw = new StreamWriter(trialRawDataFile, false, Encoding.UTF8))
+            {
+                sw.Write(rawDataString.ToString());
+            }
+            rawDataString.Clear();
+            rawDataString = null;
+        }
+
+    }
+    
+    private static void WriteTrialDataToGameDataFile()
+    {
+        string _dir = Path.GetDirectoryName(trialRawDataFile);
+        if (!Directory.Exists(_dir)) Directory.CreateDirectory(_dir);
+
+        lock (rawDataLock)  // locking
+        {
+            using (StreamWriter sw = new StreamWriter(trialGameDataFile, false, Encoding.UTF8))
             {
                 sw.Write(rawDataString.ToString());
             }

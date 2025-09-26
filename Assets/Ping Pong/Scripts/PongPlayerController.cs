@@ -198,6 +198,7 @@ public class PongPlayerController : MonoBehaviour {
             //    transform.position = new Vector2(this.transform.position.x, bottomBound);
             //}
             transform.position = new Vector2(this.transform.position.x, Angle2Screen(AppData.avg));
+            TripodGraspControl();
             if (this.transform.position.y > topBound)
             {
                 transform.position = new Vector2(this.transform.position.x, topBound);

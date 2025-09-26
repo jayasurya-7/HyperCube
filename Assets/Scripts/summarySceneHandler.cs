@@ -61,7 +61,7 @@ public class summarySceneHandler : MonoBehaviour
     {
         Debug.Log("Is bar chart active: " + barchart.gameObject.activeSelf);
 
-        sessionDataHandler = new SessionDataHandler(Path.Combine(AppData.idPath,"Sessions.csv"));
+        sessionDataHandler = new SessionDataHandler(DataManager.sessionFile);
 
         sessionDataHandler.summaryCalculateMovTimePerDayWithLinq();
 

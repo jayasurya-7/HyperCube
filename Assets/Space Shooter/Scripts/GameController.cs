@@ -162,6 +162,7 @@ public class GameController : MonoBehaviour
 			if (gameOver) {
 				restart = true;
 				restartText.text = "Press 'R' to Restart";
+				gameMoveTime = 0f;
 				break;
 			}
 		}

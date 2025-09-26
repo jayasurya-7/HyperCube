@@ -254,7 +254,7 @@ public class UImanager : MonoBehaviour
         }
         else if (HandGripCanvas.gameObject.activeSelf)
         {
-            AppData.selectedMech = new HyperCubeMechanism(AppData.hospno, AppData.currentSessionNumber);
+          //  AppData.selectedMech = new HyperCubeMechanism(AppData.hospno, AppData.currentSessionNumber);
             HandleAngleROM();
         }
         else if (GrossKnobCanvas.gameObject.activeSelf)
@@ -721,7 +721,7 @@ public class UImanager : MonoBehaviour
     public void HandgripForceCanvasLoad()
     {
         HandGripForceCanvas.SetActive(true);
-        AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
+        // AppData.selectedMechanism = JediSerialPayload.MECHANISMS[1];
 
         BaseCanvas.SetActive(false);
     }
