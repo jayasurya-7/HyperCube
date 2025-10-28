@@ -48,7 +48,7 @@ public class gamelogPP : MonoBehaviour
             AppData.selectedGame,
             AppData.selectedMechanism);
         AppData.trialDataFileLocationTemp = fileName;
-
+        Debug.Log(fileName);
         File.Create(fileName).Dispose();
     }
     void Update()
